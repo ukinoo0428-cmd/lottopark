@@ -440,7 +440,7 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
             <li><strong>6. 출생 시간 모름·성별 미입력 및 불확실성 결과 제한:</strong>
               성별 미입력 시에는 대운을 제외하고 <strong>‘대운 미반영 간이 풀이’</strong>로 표시합니다. 출생 시간 모름 선택 시에는 시주와 구매 시간 후보를 제외하며, 정오(12:00)를 실제 출생 시각처럼 확정하지 않고 당일 법정 시각의 대표 경계 시나리오(<code>00:00:00 ~ 23:59:59</code>)에 대해 <strong>① 당일 12절 절입 전후, ② 경도 보정에 따른 자정 직후(예: 현대 KST 기준 <code>00:00~00:34</code>경) 전날 일주(<code>prevDayPillar</code>) 변경 가능성, ③ 대운 전환 가능 구간(약 4개월 폭)</strong>을 모두 검토합니다. 출생 시간 미상이나 계산 방식 차이(경도 보정 전후 일주 차이, 보정 후 <code>00:00</code> vs <code>23:00</code> 자시 일주 전환 기준 차이, 서머타임 중복·결손 시각, 절입 <code>±1분</code> 경계)로 후보 날짜가 달라지는 경우 <strong>단일 후보를 임의로 확정하지 않고 불확실성 및 시나리오별 후보 차이를 안내</strong>합니다(단, 사용자가 자정·야자시 경계 출생이 아님을 직접 체크한 경우 자정 일주 변동을 제외한 일반 시간대 범위를 적용).</li>
             <li><strong>7. 명리 날짜·시간 후보 선정 규칙(<code>LOTTO-CALC-v2.1</code>)과 설명문 생성:</strong>
-              10천간·12지지 및 12지지 <strong>지장간(여기·중기·본기 비율)</strong>의 오행·십성 매핑을 고정하고, 원국 천간(연간 <code>1.0</code>, 월간 <code>1.2</code>, 시간 <code>1.0</code>)과 지지 지장간(연지 <code>1.0</code>, <strong>월지[월령] <code>2.0</code></strong>, 일지 <code>1.5</code>, 시지 <code>1.0</code>) 가중치를 합산해 생조(<code>비겁+인성</code>) 대 설기·소모(<code>식상+재성+관성</code>) 비중 및 득령·통근 여부를 계산합니다(조후·합화·특수격은 판정하지 않으며 억부 참고 지표로만 활용). 후보 제외 규칙(<code>RULE-EXCL-*</code>: 원국 일지·월지 육충(연지·시지 충은 제외하지 않고 주의 안내), 재성·식상생재 부재, 지지 조화·신약 보완 모두 부재, 설기 과다+운 충 복합 시 제외), 유리 규칙(<code>RULE-FAV-*</code>: 일진 편재·정재, 식상생재, 억부 균형, 원국·대운 지지합, 대운·세운·월운 호응, KST 시진 조화), 상충·주의 규칙(<code>RULE-CAUT-*</code>: 합의 양면성, 설기 부담, 대운·세운·월운 충)을 명시적 규칙 ID로 평가합니다. 동률 시에는 <code>후보 등급(날짜 후보 &gt; 보조 후보) → 규칙 가중치 합산 → 충족 영역 수 → 유리 시간 후보 가중치 → 빠른 날짜</code> 순으로 최대 2개 후보를 선정하며, 기준 충족일이 없으면 억지 후보 없이 <strong>‘뚜렷한 후보 없음’</strong>으로 처리합니다. 카드 설명문은 실제로 발동한 규칙 ID(<code>triggeredRuleIds</code>)에서만 생성하며 화면에는 점수나 확률처럼 보이는 숫자를 노출하지 않습니다.</li>
+              10천간·12지지 및 12지지 <strong>지장간(여기·중기·본기 비율)</strong>의 오행·십성 매핑을 고정하고, 원국 천간(연간 <code>1.0</code>, 월간 <code>1.2</code>, 시간 <code>1.0</code>)과 지지 지장간(연지 <code>1.0</code>, <strong>월지[월령] <code>2.0</code></strong>, 일지 <code>1.5</code>, 시지 <code>1.0</code>) 가중치를 합산해 생조(<code>비겁+인성</code>) 대 설기·소모(<code>식상+재성+관성</code>) 비중 및 득령·통근 여부를 계산합니다(조후·합화·특수격은 판정하지 않으며 억부 참고 지표로만 활용). 후보 제외 규칙(<code>RULE-EXCL-*</code>: 원국 일지·월지 육충(연지·시지 충은 제외하지 않고 주의 안내), 재성·식상생재 부재, 지지 조화·신약 보완 모두 부재, 설기 과다+운 충 복합 시 제외), 유리 규칙(<code>RULE-FAV-*</code>: 일진 편재·정재, 식상생재, 억부 균형, 원국·대운 지지합, 대운·세운·월운 호응, KST 시진 조화), 상충·주의 규칙(<code>RULE-CAUT-*</code>: 합의 양면성, 설기 부담, 대운·세운·월운 충, 형(刑), 합으로 생기는 오행의 부담)을 명시적 규칙 ID로 평가합니다. 합은 생기는 오행이 억부에 도움이 될 때만 지지조화로 세며, 점수와 조합 방식은 본 사이트가 정한 기준입니다. 동률 시에는 <code>후보 등급(날짜 후보 &gt; 보조 후보) → 규칙 가중치 합산 → 충족 영역 수 → 유리 시간 후보 가중치 → 빠른 날짜</code> 순으로 최대 2개 후보를 선정하며, 기준 충족일이 없으면 억지 후보 없이 <strong>‘뚜렷한 후보 없음’</strong>으로 처리합니다. 카드 설명문은 실제로 발동한 규칙 ID(<code>triggeredRuleIds</code>)에서만 생성하며 화면에는 점수나 확률처럼 보이는 숫자를 노출하지 않습니다.</li>
             <li><strong>8. 대한민국 내 구매 기준(KST), 판매 시간 구분 및 개인화 번호 생성 시드·스트림(<code>LOTTO-NUM-GEN-v1.2</code>):</strong>
               구매 시간 후보는 대한민국 내 구매 기준(<code>KST, UTC+9</code>)으로 배정하며, 2시간 시진 내부에 12절 절입이나 대운 전환이 걸리는 시간대는 후보에서 제외합니다. 또한 <strong>동행복권 공식 판매 시간(매일 06:00~24:00 KST, 토요일 20:00 마감, 일요일 06:00 재개)과 개별 복권 판매점의 실제 영업시간은 다를 수 있음</strong>을 구분하여 안내합니다. 개인화 번호 생성 시드는 <code>calc=LOTTO-CALC-v2.1|gen=LOTTO-NUM-GEN-v1.2|solar=YYYY-MM-DD|time=HH:MM또는UNKNOWN|city=도시코드또는NONE|gender=M/F/NONE|date=YYYY-MM-DD|slot=시간대코드또는NONE</code> 형식(UTF-8)으로 고정하며, <strong>원래 입력한 양력·음력 구분, 윤달 여부, 해석 설명문 버전, 파생 간지는 시드에서 제외</strong>해 동일한 출생 정보를 양력·음력 어느 쪽으로 입력해도 같은 번호가 생성되고 문구 수정만으로 번호가 바뀌지 않습니다. 본번호 5세트는 세트 인덱스(<code>set=0..4</code>) 및 중복 세트 재시도(<code>retry=0,1,...</code>)별로 분리된 <code>SHA-256</code> 스트림(<code>|stream=main|set=k|retry=r|ctr=c</code>)에서 기각 샘플링(<code>2³² − (2³² mod max)</code>)과 Fisher–Yates 비복원 추출로 생성하며, 보너스번호는 별도 스트림(<code>|stream=bonus|set=k|ctr=c</code>)을 사용해 보너스 옵션 토글 시에도 본번호 5세트가 절대 바뀌지 않습니다. 출생 정보나 시드는 URL·네트워크·복사 문구·저장 기록에 포함하지 않으며, 단순 해시를 개인정보 익명화로 설명하지 않습니다.</li>
           </ul>
@@ -631,8 +631,10 @@ const SAJU_RULES_TABLE = {
   'RULE-FAV-SEUN-WOLUN-BRIDGE':      { type: 'FAV',  weight: 6,   desc: '세운·월운의 식상·재성이 일진의 재성·식상과 교차 호응' },
   'RULE-FAV-SLOT-SYNERGY':           { type: 'FAV',  weight: 4,   desc: '해당 날짜 내 충이 없고 조화로운 KST 구매 시간대(시진) 후보 존재' },
   'RULE-CAUT-NATAL-YEAR-HOUR-CHUNG':  { type: 'CAUT', weight: 0,   desc: '일진 지지와 원국 연지·시지의 육충 안내' },
+  'RULE-CAUT-HYEONG':                 { type: 'CAUT', weight: -10, desc: '일진 지지와 원국 지지의 형(刑) 안내 (일지 형은 감점·지지조화 배제)' },
+  'RULE-CAUT-HAP-BURDEN':             { type: 'CAUT', weight: -6,  desc: '합으로 생기는 오행이 억부에 부담이면 지지조화에서 제외' },
   'RULE-CAUT-HAP-DUALITY':           { type: 'CAUT', weight: 0,   desc: '천간합·지지합 성립 시 합화(合化) 단정 불가 및 합거(묶임) 양면성 안내' },
-  'RULE-CAUT-WEAK-WEALTH-BURDEN':    { type: 'CAUT', weight: -6,  desc: '설기·소모 우세 상태에서 일진 직접 생조 없이 재성이 강할 때 기운 소모 주의' },
+  'RULE-CAUT-WEAK-WEALTH-BURDEN':    { type: 'CAUT', weight: -6,  desc: '설기·소모 우세 상태의 재성일 감점 (일진 생조가 없으면 -20)' },
   'RULE-CAUT-DAEUN-CHUNG':           { type: 'CAUT', weight: -12, desc: '적용 대운 지지와 일진 지지의 육충에 따른 환경 변동성 주의 및 지지조화 배제' },
   'RULE-CAUT-SEUN-WOLUN-CHUNG':      { type: 'CAUT', weight: -8,  desc: '세운 또는 월운 지지와 일진 지지의 부분 육충 주의' }
 };
@@ -1483,6 +1485,14 @@ function isYukHap(b1, b2) {
   return pairs.some(([a, b]) => (b1 === a && b2 === b) || (b1 === b && b2 === a));
 }
 function isSamHap(b1, b2) { return b1 !== b2 && (b1 % 4 === b2 % 4); }
+// 형(刑): 자묘, 인사, 사신, 축술, 술미, 자형(진진·오오·유유·해해). 인신·축미는 충으로 따로 판정
+function isHyeong(b1, b2) {
+  return [[0,3],[2,5],[5,8],[1,10],[10,7],[4,4],[6,6],[9,9],[11,11]]
+    .some(([a, b]) => (b1 === a && b2 === b) || (b1 === b && b2 === a));
+}
+// 일진 지지가 참여하는 합이 만드는 오행 (0목 1화 2토 3금 4수)
+function yukHapElement(branch) { return [2,2,0,1,3,4,1,1,4,3,1,0][branch]; }
+function samHapElement(branch) { return [4,3,1,0][branch % 4]; }
 function isCheonGanHap(s1, s2) { return Math.abs(s1 - s2) === 5; }
 
 // ============================================================================
@@ -1863,7 +1873,7 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
   const {
     dmKo, saju, iljin, iljinStemGod, iljinBranchGod,
     seun, wolun, activeDaeun, daeunProfile, daeunState,
-    effectiveStrong, hasIljinSupport, hasDaeunSupport, hasStemHapWithDM, hasBranchHap, natalOuterChung, validSlots
+    effectiveStrong, hasIljinSupport, hasDaeunSupport, hasStemHapWithDM, hasBranchHap, natalOuterChung, natalHyeong, validSlots
   } = ctx;
 
   const pros = [];
@@ -1896,7 +1906,11 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
     } else if (ruleId === 'RULE-CAUT-HAP-DUALITY') {
       cautions.push(`[${ruleId}] 합(合)의 양면성 안내: 일진에 합(${[hasStemHapWithDM ? '천간합' : '', hasBranchHap ? '지지합' : ''].filter(Boolean).join('·')})이 형성되어 조화·완충 작용을 기대할 수 있으나, 합이 곧바로 다른 오행으로 완전히 변하는 ‘합화(合化) 성립’을 뜻하지는 않으며 경우에 따라 기운이 묶이는(합거) 제약으로 작용할 수도 있습니다.`);
     } else if (ruleId === 'RULE-CAUT-WEAK-WEALTH-BURDEN') {
-      cautions.push(`[${ruleId}] 기운 소모 주의: 원국 기준 설기·소모 기운이 다소 많은 편이므로, 일진의 강한 재성 기운이 일간에 부담(재다신약 경향)을 줄 수 있어 무리한 기대보다는 가벼운 오락으로 즐기는 것이 좋습니다.`);
+      cautions.push(`[${ruleId}] 기운 소모 주의: 설기·소모 기운이 우세한 신약 경향이라 일진의 재성 기운이 일간에 부담이 될 수 있습니다${hasIljinSupport ? '(일진의 돕는 기운이 일부 완충)' : '(일진에 돕는 기운도 없음)'}.`);
+    } else if (ruleId === 'RULE-CAUT-HYEONG') {
+      cautions.push(`[${ruleId}] 형(刑) 주의: 일진 지지(${BRANCHES[iljin.branch]})가 원국 ${natalHyeong.join('·')}와 형 관계입니다.`);
+    } else if (ruleId === 'RULE-CAUT-HAP-BURDEN') {
+      cautions.push(`[${ruleId}] 합의 기운 주의: 일진 지지의 합 가운데 생기는 오행이 억부 균형에 부담이 되는 것이 있어, 그 합은 좋은 요소로 세지 않았습니다.`);
     } else if (ruleId === 'RULE-CAUT-DAEUN-CHUNG' && activeDaeun) {
       cautions.push(`[${ruleId}] 대운·일진 충 주의: 원국 일지·월지와는 충돌하지 않으나 적용 대운(${activeDaeun.ganji}) 지지와 일진 지지가 충(沖) 관계여서 환경적 변동성이 함께 따를 수 있습니다.`);
     } else if (ruleId === 'RULE-CAUT-SEUN-WOLUN-CHUNG') {
@@ -1938,6 +1952,9 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
     summaryParts.push(`식상과 재성의 흐름이 연결되면서 일지·월지와 충돌하지 않는 날입니다.`);
   }
 
+  if (natalHyeong.length > 0) {
+    summaryParts.push(`일진 지지와 원국 ${natalHyeong.join('·')} 사이에는 형(刑) 관계가 있습니다.`);
+  }
   if (natalOuterChung.length > 0) {
     summaryParts.push(`다만 일진 지지가 원국 ${natalOuterChung.join('·')}와는 충(沖) 관계이니 참고해 주세요.`);
   }
@@ -2034,14 +2051,31 @@ function evaluateSingleScenarioDate(saju, natal, daeunProfile, singleDaeunSched,
   const hasDaeunChung = Boolean(activeDaeun && isYukChung(iljin.branch, activeDaeun.branch));
   const hasSeunWolunChung = isYukChung(iljin.branch, seun.branch) || isYukChung(iljin.branch, wolun.branch);
   const hasStemHapWithDM = isCheonGanHap(iljin.stem, dm);
-  const fHarmony = (hasDayYukHap || hasDaySamHap || hasDaeunHap) && !hasDaeunChung;
+  // 합은 만들어지는 오행이 억부에 도움이 될 때만 좋게 봅니다. (신약: 인성·비겁 / 신강: 식상·재성·관성)
+  const isHelpfulElement = (element) => {
+    const relation = (element - Math.floor(dm / 2) + 5) % 5;
+    const supports = (relation === 0 || relation === 4);
+    return effectiveStrong ? !supports : supports;
+  };
+  const hasDayHyeong = isHyeong(iljin.branch, saju.dayPillar.branch);
+  const goodDayYukHap = hasDayYukHap && !hasDayHyeong && isHelpfulElement(yukHapElement(iljin.branch));
+  const goodDaySamHap = hasDaySamHap && !hasDayHyeong && isHelpfulElement(samHapElement(iljin.branch));
+  const goodDaeunHap = Boolean(activeDaeun) && !hasDayHyeong && (
+    (isYukHap(iljin.branch, activeDaeun.branch) && isHelpfulElement(yukHapElement(iljin.branch))) ||
+    (isSamHap(iljin.branch, activeDaeun.branch) && isHelpfulElement(samHapElement(iljin.branch))));
+  const hasBurdenHap = ((hasDayYukHap || isYukHap(iljin.branch, activeDaeun ? activeDaeun.branch : -99)) && !isHelpfulElement(yukHapElement(iljin.branch))) ||
+    ((hasDaySamHap || Boolean(activeDaeun && isSamHap(iljin.branch, activeDaeun.branch))) && !isHelpfulElement(samHapElement(iljin.branch)));
+  const natalHyeong = [['연지', saju.yearPillar], ['월지', saju.monthPillar], ['일지', saju.dayPillar], ['시지', timeKnown ? saju.hourPillar : null]]
+    .filter(([, p]) => p && isHyeong(iljin.branch, p.branch))
+    .map(([label, p]) => `${label}(${BRANCHES[p.branch]})`);
+  const fHarmony = (goodDayYukHap || goodDaySamHap || goodDaeunHap) && !hasDaeunChung;
 
   // 재성·식상생재 부재 시 제외 (RULE-EXCL-NO-WEALTH-NOR-SIKSANG)
   if (!fWealth && !fSikSangSaengJae) return null;
 
   // 2순위 상충 우선 제외 규칙 (RULE-EXCL-SEVERE-DRAIN-CLASH):
   // 설기·소모 우세(!effectiveStrong)이면서 일진 생조·원국 지지합 완충 없이 운(대운·세운·월운) 충까지 겹치는 경우 제외
-  if (!effectiveStrong && !hasIljinSupport && !hasDayYukHap && !hasDaySamHap && (hasDaeunChung || hasSeunWolunChung)) {
+  if (!effectiveStrong && !hasIljinSupport && !goodDayYukHap && !goodDaySamHap && (hasDaeunChung || hasSeunWolunChung)) {
     return null;
   }
 
@@ -2146,16 +2180,16 @@ function evaluateSingleScenarioDate(saju, natal, daeunProfile, singleDaeunSched,
     }
   }
 
-  if (hasDayYukHap && !hasDaeunChung) {
+  if (goodDayYukHap && !hasDaeunChung) {
     triggeredRuleIds.push('RULE-FAV-NATAL-DAY-YUKHAP');
     score += SAJU_RULES_TABLE['RULE-FAV-NATAL-DAY-YUKHAP'].weight;
-  } else if (hasDaySamHap && !hasDaeunChung) {
+  } else if (goodDaySamHap && !hasDaeunChung) {
     triggeredRuleIds.push('RULE-FAV-NATAL-SAMHAP');
     score += SAJU_RULES_TABLE['RULE-FAV-NATAL-SAMHAP'].weight;
   }
 
   if (activeDaeun) {
-    if (hasDaeunHap && !hasDaeunChung) {
+    if (goodDaeunHap && !hasDaeunChung) {
       triggeredRuleIds.push('RULE-FAV-DAEUN-HARMONY');
       score += SAJU_RULES_TABLE['RULE-FAV-DAEUN-HARMONY'].weight;
     }
@@ -2184,12 +2218,21 @@ function evaluateSingleScenarioDate(saju, natal, daeunProfile, singleDaeunSched,
     triggeredRuleIds.push('RULE-CAUT-NATAL-YEAR-HOUR-CHUNG');
   }
   const hasBranchHap = hasDayYukHap || hasDaySamHap || hasDaeunHap;
-  if (hasBranchHap || hasStemHapWithDM) {
+  if ((hasBranchHap || hasStemHapWithDM) && !hasBurdenHap) {
     triggeredRuleIds.push('RULE-CAUT-HAP-DUALITY');
   }
-  if (!effectiveStrong && hasIljinWealth && !hasIljinSupport) {
+  if (!effectiveStrong && hasIljinWealth) {
     triggeredRuleIds.push('RULE-CAUT-WEAK-WEALTH-BURDEN');
-    score += SAJU_RULES_TABLE['RULE-CAUT-WEAK-WEALTH-BURDEN'].weight;
+    // 돕는 기운 없이 재성만 들어오는 날은 더 크게 감점
+    score += hasIljinSupport ? SAJU_RULES_TABLE['RULE-CAUT-WEAK-WEALTH-BURDEN'].weight : -20;
+  }
+  if (natalHyeong.length > 0) {
+    triggeredRuleIds.push('RULE-CAUT-HYEONG');
+    if (hasDayHyeong) score += SAJU_RULES_TABLE['RULE-CAUT-HYEONG'].weight;
+  }
+  if (hasBurdenHap) {
+    triggeredRuleIds.push('RULE-CAUT-HAP-BURDEN');
+    score += SAJU_RULES_TABLE['RULE-CAUT-HAP-BURDEN'].weight;
   }
   if (activeDaeun && hasDaeunChung) {
     triggeredRuleIds.push('RULE-CAUT-DAEUN-CHUNG');
@@ -2203,7 +2246,7 @@ function evaluateSingleScenarioDate(saju, natal, daeunProfile, singleDaeunSched,
   const { reason, pros, cautions } = buildExplanationFromRuleIds(triggeredRuleIds, {
     dmKo, saju, iljin, iljinStemGod, iljinBranchGod,
     seun, wolun, activeDaeun, daeunProfile, daeunState,
-    effectiveStrong, hasIljinSupport, hasDaeunSupport, hasStemHapWithDM, hasBranchHap, natalOuterChung, validSlots
+    effectiveStrong, hasIljinSupport, hasDaeunSupport, hasStemHapWithDM, hasBranchHap, natalOuterChung, natalHyeong, validSlots
   });
 
   const uncertainties = [];
