@@ -340,8 +340,8 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
       <div class="form-row">
         <span class="form-label">양력 / 음력 선택</span>
         <div class="inline-options">
-          <label><input type="radio" name="calendar-type" id="cal-solar" value="solar" checked> 양력</label>
-          <label><input type="radio" name="calendar-type" id="cal-lunar" value="lunar"> 음력</label>
+          <label><input type="radio" name="calendar-type" id="cal-opt1" value="solar" checked> 양력</label>
+          <label><input type="radio" name="calendar-type" id="cal-opt2" value="lunar"> 음력</label>
           <label id="leap-month-wrap" style="display:none"><input type="checkbox" id="is-leap-month"> 윤달(閏月)</label>
         </div>
       </div>
@@ -349,9 +349,9 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
       <div class="form-row">
         <span class="form-label">성별 (대운 계산용)</span>
         <div class="inline-options" role="radiogroup" aria-label="전통 명리 계산에 사용할 성별">
-          <label><input type="radio" name="birth-gender" id="gender-none" value="NONE" checked> 미입력</label>
-          <label><input type="radio" name="birth-gender" id="gender-male" value="M"> 남성</label>
-          <label><input type="radio" name="birth-gender" id="gender-female" value="F"> 여성</label>
+          <label><input type="radio" name="birth-gender" id="sex-opt1" value="NONE" checked> 미입력</label>
+          <label><input type="radio" name="birth-gender" id="sex-opt2" value="M"> 남성</label>
+          <label><input type="radio" name="birth-gender" id="sex-opt3" value="F"> 여성</label>
         </div>
 
       </div>
@@ -2978,13 +2978,13 @@ async function loadLastDraw() {
 // ============================================================================
 // 사주 폼 이벤트 및 후보 카드 렌더링
 // ============================================================================
-const calSolarRadio = document.getElementById('cal-solar');
-const calLunarRadio = document.getElementById('cal-lunar');
+const calSolarRadio = document.getElementById('cal-opt1');
+const calLunarRadio = document.getElementById('cal-opt2');
 const leapMonthWrap = document.getElementById('leap-month-wrap');
 const isLeapMonthCheckbox = document.getElementById('is-leap-month');
-const genderNoneRadio = document.getElementById('gender-none');
-const genderMaleRadio = document.getElementById('gender-male');
-const genderFemaleRadio = document.getElementById('gender-female');
+const genderNoneRadio = document.getElementById('sex-opt1');
+const genderMaleRadio = document.getElementById('sex-opt2');
+const genderFemaleRadio = document.getElementById('sex-opt3');
 const timeInput = document.getElementById('birth-time');
 const timeUnknownCheckbox = document.getElementById('time-unknown');
 const timeUnknownNonMidnightWrap = document.getElementById('time-unknown-non-midnight-wrap');
