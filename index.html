@@ -104,6 +104,11 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
 .slot-list label{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:13px}
 .slot-meta{font-size:11px;color:#717b91;margin-top:4px}
 .candidate-detail{margin:10px 0;background:#f9fafd;border:1px solid #e2e7f4;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6}
+.daily-fortune{margin-top:12px;line-height:1.7}
+.daily-fortune p{margin:6px 0}
+.halmi-head{display:flex;align-items:center;gap:12px}
+.halmi-head svg{display:block;width:96px;height:96px}
+.daily-fortune h4{margin:12px 0 4px;font-size:13px}
 .candidate-detail summary{cursor:pointer;font-weight:bold;color:#125444;font-size:13px}
 .detail-grid{display:grid;gap:8px;margin-top:10px}
 .detail-row{padding-bottom:6px;border-bottom:1px dashed #e5eaf5}
@@ -419,6 +424,7 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
 
     <div id="saju-result" class="saju-result" aria-live="polite">
       <div id="pillars-summary" class="pillars-box"></div>
+      <div id="daily-fortune" class="candidate-card daily-fortune" hidden></div>
       <div id="candidates-container" class="candidates-wrap"></div>
       <p class="saju-disclaimer">전통 명리학을 활용한 개인화 풀이입니다. 날짜와 시간 후보는 실제 횡재나 로또 당첨 확률을 예측하지 않습니다.</p>
 
@@ -3267,8 +3273,177 @@ sajuForm.addEventListener('submit', (e) => {
   renderSajuResult(saju, daeunProfile, birthParams, convertedDesc, rangeStart, candidateResult);
 });
 
+// ============================================================================
+// 오늘의 운세 (날짜 후보 선정과 별개로, 어떤 날이든 표시)
+// - 위쪽 풀이는 쉬운 말만 쓰고, 사주 용어는 상세풀이의 '사주 표현' 줄에만 씀
+// - 점수·별점 없음, 같은 날 같은 결과, 실제로 해당하는 이유만 최대 3개
+// ============================================================================
+const DAILY_TEXT = {
+  비견: { money: '네 몫, 남의 몫은 처음부터 딱 갈라 두거라', moneyTitle: '네 몫을 챙기라 한 까닭', moneyDesc: '오늘은 너랑 힘이 엇비슷한 이가 곁에 서는 날이야. 일도 돈도 나눌 거리가 생기기 쉬우니, 몫부터 분명히 하라는 게야.',
+    head: '남 눈치 말고 네 걸음으로 가면 되는 날이다', headTitle: '네 걸음대로 가라 한 까닭', headDesc: '오늘은 네 고집이 또렷해지는 날이야. 남 뒤꽁무니 쫓아가느라 숨차지 말고, 네 속도대로 가는 게 편하니라.', people: '처지가 비슷한 이하고는 말이 술술 통하겠구나' },
+  겁재: { money: '주머니 끈을 한 번 더 조여라', moneyTitle: '주머니 단속하라 한 까닭', moneyDesc: '오늘은 너랑 힘이 비슷한 이가 곁에 얼씬거리는 날이야. 같이 쓸 돈이 생기거나 네 몫을 떼어 줘야 할 수 있으니, 나가는 돈을 한 번 더 들여다보라는 게다.',
+    head: '이기려 들지 마라, 느긋한 놈이 챙기는 날이다', headTitle: '느긋하게 굴라 한 까닭', headDesc: '오늘은 지기 싫은 마음이 불쑥불쑥 올라올 게야. 서두르다 보면 손에 쥔 것도 흘리니, 한 숨 돌리고 가거라.', people: '말이 부딪치거든 한 박자 쉬었다 대꾸하거라' },
+  식신: { money: '재미 보는 돈은 얼마까지라고 미리 정해 두거라', moneyTitle: '쓸 돈을 정해 두라 한 까닭', moneyDesc: '오늘은 먹고 놀고 뭘 만드는 데 마음이 가는 날이야. 흥이 나서 쓰다 보면 어느새 불어나니, 선을 그어 두라는 게다.',
+    head: '하고 싶던 일, 편한 마음으로 풀어 보기 좋은 날이다', headTitle: '한번 시작해 보라 한 까닭', headDesc: '오늘은 속에 있던 게 술술 나오는 날이야. 미뤄 둔 일이 있거든 힘 빼고 슬쩍 손대 보거라.', people: '밥 한 끼 놓고 도란도란 얘기하면 좋겠구나' },
+  상관: { money: '눈에 확 들어온 물건은 하룻밤 재워 두고 사거라', moneyTitle: '하루 미루고 사라 한 까닭', moneyDesc: '오늘은 새것, 반짝이는 것에 눈이 홱 돌아가는 날이야. 냉큼 집지 말고 하룻밤 자고 나서 보면 후회할 일이 줄어든다.',
+    head: '톡톡 새 생각이 솟는 날이다', headTitle: '떠오른 걸 적어 두라 한 까닭', headDesc: '오늘은 남들 안 하는 생각이 잘도 나오는 날이야. 잊기 전에 적어 두고, 결정은 머리 식힌 다음에 하거라.', people: '네 말끝이 뾰족하게 들릴 수 있으니 둥글게 하거라' },
+  편재: { money: '돈이 크게 들락날락할 수 있으니 정신 바짝 차려라', moneyTitle: '돈길을 살피라 한 까닭', moneyDesc: '오늘은 돌고 도는 돈, 새 건수에 눈이 가는 날이야. 판을 크게 벌이지 말고 여기까지다 하고 금을 그어 두거라.',
+    head: '밖으로 나다니며 기회를 살필 날이다', headTitle: '바깥을 둘러보라 한 까닭', headDesc: '오늘은 발이 넓어지는 날이야. 여기저기 둘러보는 건 좋다만, 약속은 덥석 하지 말거라.', people: '낯선 인연이 들어오기 좋은 날이로구나' },
+  정재: { money: '쓸 데 쓰고 남는 건 차곡차곡 모아 두거라', moneyTitle: '차곡차곡 모으라 한 까닭', moneyDesc: '오늘은 알뜰살뜰 모으는 일에 힘이 붙는 날이야. 미뤄 둔 통장 정리나 저축이 있거든 오늘 손보거라.',
+    head: '꼼꼼히 챙긴 만큼 남는 날이다', headTitle: '꼼꼼히 보라 한 까닭', headDesc: '오늘은 뜬구름보다 손에 잡히는 게 중한 날이야. 자잘한 것 하나 더 확인한 게 두고두고 도움이 되느니라.', people: '약속 하나 잘 지키면 사람 마음을 얻겠구나' },
+  편관: { money: '갑자기 돈 나갈 구멍이 생길 수 있으니 여윳돈은 남겨 두거라', moneyTitle: '여윳돈을 남기라 한 까닭', moneyDesc: '오늘은 생각지 못한 일이 툭 튀어나오기 쉬운 날이야. 급히 돈 쓸 일이 생겨도 허둥대지 않게 조금 남겨 두라는 게다.',
+    head: '새 일 벌이지 말고 하던 것부터 매듭지을 날이다', headTitle: '매듭부터 지으라 한 까닭', headDesc: '오늘은 할 일이며 책임이 어깨를 꾹 누르는 날이야. 짐을 더 얹지 말고 들고 있는 것부터 내려놓거라.', people: '다그치는 소리엔 바로 받아치지 않아도 되느니라' },
+  정관: { money: '고지서하고 낼 돈 날짜부터 들여다보거라', moneyTitle: '낼 날짜를 보라 한 까닭', moneyDesc: '오늘은 법도와 순서가 중한 날이야. 기한 있는 돈부터 챙겨 두면 뒤탈이 없느니라.',
+    head: '정해진 순서대로만 가면 탈 없는 날이다', headTitle: '순서를 지키라 한 까닭', headDesc: '오늘은 맡은 일과 약속이 눈에 밟히는 날이야. 샛길로 질러가려다 더 번거로워지니 차례차례 하거라.', people: '말 한마디 반듯하게 하면 좋게 보겠구나' },
+  편인: { money: '꼭 있어야 하는 건지, 그냥 끌리는 건지 따져 보고 써라', moneyTitle: '따져 보고 쓰라 한 까닭', moneyDesc: '오늘은 한 가지에 푹 빠지기 쉬운 날이야. 취미다 공부다 하고 돈이 새기 전에 정말 필요한지 물어보거라.',
+    head: '혼자 조용히 속을 정리하기 좋은 날이다', headTitle: '생각할 틈을 가지라 한 까닭', headDesc: '오늘은 생각이 속으로 깊어지는 날이야. 떠들썩한 데보다 조용한 데서 찬찬히 따져 보는 게 맞느니라.', people: '말수가 줄면 남이 오해하니 한마디는 해 주거라' },
+  정인: { money: '새로 살 생각 말고 있는 것부터 알뜰히 써라', moneyTitle: '있는 걸 쓰라 한 까닭', moneyDesc: '오늘은 빈 데를 채우고 마음을 붙이는 날이야. 돈 들여 새로 벌이기보다 이미 가진 걸 살리는 게 이득이다.',
+    head: '배우고 도움받기 딱 좋은 날이다', headTitle: '도움을 청하라 한 까닭', headDesc: '오늘은 너를 거들어 줄 기운이 들어오는 날이야. 모르는 건 끙끙대지 말고 물어보거라.', people: '어른 말씀 한마디가 큰 힘이 되겠구나' }
+};
+
+function josaIGa(word) {
+  return (word.charCodeAt(word.length - 1) - 0xAC00) % 28 ? '이' : '가';
+}
+
+// ‘축(丑)’처럼 괄호가 붙은 글자는 앞의 한글 받침으로 조사를 고름
+function josaAfterBranch(word, withBatchim, without) {
+  return word + ((word.charCodeAt(0) - 0xAC00) % 28 ? withBatchim : without);
+}
+
+function buildDailyFortune(saju, daeunProfile, timeKnown, y, m, d, nowUtcMs) {
+  // 태어난 날·달의 글자가 입력 조건에 따라 달라지면 운세를 확정하지 않음
+  if (saju.altLmstDayPillar || saju.alt23Pillars || saju.altRawLegalPillars || saju.altBeforeTerm || saju.altDstPillars || saju.altTermProximityPillars) {
+    return { uncertain: true };
+  }
+  const dm = saju.dayMaster;
+  const iljin = getDayGanjiFromSolarYMD(y, m, d);
+  const stemGod = getTenGod(dm, iljin.stem).code;
+  const branchGod = getTenGod(dm, BRANCH_MAIN_STEM[iljin.branch]).code;
+  const natal = analyzeNatalChart(saju, timeKnown);
+  const daeun = getActiveDaeunAtUtc(daeunProfile, nowUtcMs, nowUtcMs).active;
+  let strong = natal.isSupportStrong;
+  if (daeun) {
+    const groups = [daeun.stem, BRANCH_MAIN_STEM[daeun.branch]].map(stem => getTenGod(dm, stem).group);
+    const supports = groups.some(g => g === '인성' || g === '비겁');
+    const drains = groups.some(g => g === '재성' || g === '식상');
+    strong = natal.supportWeight + (supports ? 1.5 : 0) >= natal.drainWeight + (drains ? 1.5 : 0);
+  }
+
+  const pillars = [['연', saju.yearPillar], ['월', saju.monthPillar], ['일', saju.dayPillar], ['시', timeKnown ? saju.hourPillar : null]]
+    .filter(([, p]) => p);
+  const name = branch => BRANCHES[branch];
+  const chung = pillars.filter(([, p]) => isYukChung(iljin.branch, p.branch));
+  const hyeong = pillars.filter(([, p]) => isHyeong(iljin.branch, p.branch));
+  const haps = [];
+  for (const [label, p] of pillars) {
+    const yuk = isYukHap(iljin.branch, p.branch);
+    if (!yuk && !isSamHap(iljin.branch, p.branch)) continue;
+    const element = yuk ? yukHapElement(iljin.branch) : samHapElement(iljin.branch);
+    haps.push(`${label}지 ${josaAfterBranch(name(p.branch), '과', '와')} 오늘의 ${josaAfterBranch(name(iljin.branch), '이', '가')} ${yuk ? '육합' : '반합'}을 이뤄 ${ELEMENTS_KO[element]} 기운이 세지는구나.`);
+  }
+
+  const stemText = DAILY_TEXT[stemGod];
+  const branchText = DAILY_TEXT[branchGod];
+  const reasons = [
+    { title: stemText.moneyTitle, terms: [`오늘 천간에 ${stemGod}${josaIGa(stemGod)} 들었구나.`], plain: stemText.moneyDesc },
+    { title: branchText.headTitle, terms: [`오늘 지지에 ${branchGod}${josaIGa(branchGod)} 들었구나.`, ...haps],
+      plain: branchText.headDesc + (strong ? '' : ' 게다가 네 사주는 타고난 힘을 아껴 써야 하니, 무리는 말거라.') }
+  ];
+  const cautions = [];
+  if (chung.length) cautions.push('잡아 둔 일이나 앉은 자리가 흔들릴 수 있으니 시간을 넉넉히 잡거라');
+  if (hyeong.length) cautions.push('별것 아닌 일로 티격태격하기 쉬우니 말은 한 번 삼켰다 하거라');
+  if (cautions.length) {
+    const terms = [
+      ...chung.map(([label, p]) => `${label}지 ${josaAfterBranch(name(p.branch), '과', '와')} 오늘의 ${josaAfterBranch(name(iljin.branch), '이', '가')} 충(沖)을 하는구나.`),
+      ...hyeong.map(([label, p]) => `${label}지 ${josaAfterBranch(name(p.branch), '과', '와')} 오늘의 ${name(iljin.branch)}가 만나 ${iljin.branch === p.branch ? '자형(自刑)' : '형(刑)'}이 되는구나.`)
+    ];
+    reasons.push({
+      title: chung.length ? '시간을 넉넉히 잡으라 한 까닭' : '마음을 눅이라 한 까닭',
+      terms,
+      plain: chung.length
+        ? '타고난 기운하고 오늘 기운이 서로 밀쳐 내는 날이야. 잡아 둔 일이 틀어질 수 있으니 틈을 두고 움직이라는 게다.'
+        : '제 속을 제가 볶고, 작은 일에도 날이 서기 쉬운 날이야. 급히 정하지 말고 한숨 돌린 뒤에 정하거라.'
+    });
+  }
+
+  return {
+    uncertain: false,
+    headline: branchText.head,
+    money: stemText.money,
+    people: branchText.people,
+    condition: strong ? '기운이 넉넉하니 부지런히 움직이거라' : '기운 축내지 말고 쉴 틈은 꼭 챙기거라',
+    cautions,
+    reasons
+  };
+}
+
+const HALMI_SVG = `<svg viewBox="0 0 120 120" role="img" aria-label="운세를 봐 주는 할머니 그림">
+  <circle cx="60" cy="60" r="58" fill="#f4e3c1"/>
+  <path d="M20 108c4-24 20-34 40-34s36 10 40 34a58 58 0 0 1-80 0z" fill="#b23a48"/>
+  <path d="M45 77l15 24 15-24-6-3H51z" fill="#fff8ec"/>
+  <path d="M46 77l20 27M74 77L58 93" stroke="#2f6f62" stroke-width="5" fill="none"/>
+  <circle cx="60" cy="20" r="12" fill="#d9d9de"/>
+  <path d="M44 20h32" stroke="#c99a2e" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="78" cy="20" r="3.5" fill="#2f9c84"/>
+  <ellipse cx="60" cy="50" rx="27" ry="28" fill="#f3c9a5"/>
+  <path d="M32 52c-3-22 11-32 28-32s31 10 28 32c-4-15-14-21-28-20-14-1-24 5-28 20z" fill="#d9d9de"/>
+  <path d="M44 45q6-4 11 0M65 45q5-4 11 0" stroke="#8d8d96" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <path d="M45 52q5-5 10 0M65 52q5-5 10 0" stroke="#3a2b25" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <circle cx="43" cy="61" r="5" fill="#e98f86" opacity=".6"/>
+  <circle cx="77" cy="61" r="5" fill="#e98f86" opacity=".6"/>
+  <path d="M51 65q9 8 18 0" stroke="#8a3b33" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <g transform="translate(92 92)">
+    <path d="M0 0L-19-20A28 28 0 0 1 19-20z" fill="#fff8ec" stroke="#c99a2e" stroke-width="2"/>
+    <path d="M0 0L-10-25M0 0V-28M0 0L10-25" stroke="#c99a2e" stroke-width="1.5"/>
+    <circle cy="-18" r="4" fill="#b23a48"/>
+    <circle r="5" fill="#f3c9a5"/>
+  </g>
+</svg>`;
+
+function renderDailyFortune(saju, daeunProfile, birthParams) {
+  const box = document.getElementById('daily-fortune');
+  if (!box) return;
+  const today = getCurrentKST();
+  const fortune = buildDailyFortune(saju, daeunProfile, birthParams.timeKnown, today.year, today.month, today.day, Date.now());
+  const add = (parent, tag, text) => {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  };
+  box.replaceChildren();
+  box.hidden = false;
+  const weekday = WEEKDAYS_KO[new Date(Date.UTC(today.year, today.month - 1, today.day)).getUTCDay()];
+  const head = add(box, 'div');
+  head.className = 'halmi-head';
+  add(head, 'div').innerHTML = HALMI_SVG; // 고정 문자열만 삽입
+  add(head, 'strong', `할미가 보는 오늘 운세 · ${today.month}월 ${today.day}일 (${weekday})`);
+  if (fortune.uncertain) {
+    add(box, 'p', '아이고, 태어난 시에 따라 풀이가 갈리는구나. 태어난 시를 일러 주거나, 자정 언저리에 난 게 아니면 그 칸에 표시를 해 다오.');
+    return;
+  }
+  add(box, 'p', `“${fortune.headline}”`);
+  add(box, 'p', `💰 재물 · ${fortune.money}`);
+  add(box, 'p', `🤝 사람 · ${fortune.people}`);
+  add(box, 'p', `🌱 몸 · ${fortune.condition}`);
+  for (const caution of fortune.cautions) add(box, 'p', `⚠️ 조심 · ${caution}`);
+
+  const detail = add(box, 'details');
+  detail.className = 'candidate-detail';
+  add(detail, 'summary', '할미가 왜 이리 말했냐면');
+  for (const reason of fortune.reasons) {
+    add(detail, 'h4', reason.title);
+    const list = add(detail, 'ul');
+    list.className = 'detail-list';
+    add(list, 'li', reason.terms.join(' '));
+    add(list, 'li', reason.plain);
+  }
+  add(box, 'p', '재미로 보는 풀이란다. 당첨 확률하고는 아무 상관 없느니라.');
+}
+
 function renderSajuResult(saju, daeunProfile, birthParams, convertedDesc, rangeStart, candidateResult) {
   sajuResultEl.style.display = 'block';
+  renderDailyFortune(saju, daeunProfile, birthParams);
 
   // 원국 요약 렌더링
   pillarsSummaryEl.replaceChildren();
