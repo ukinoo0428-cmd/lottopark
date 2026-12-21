@@ -252,6 +252,47 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
   .set .ball{width:100%;height:auto;aspect-ratio:1;min-width:0;font-size:clamp(.85rem,4vw,1.25rem)}
   .set>button{grid-column:2;justify-self:end;padding:.4rem .65rem}
 }
+.action-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.action-buttons button{margin:0}
+#share-numbers,#save-image{background:#E8F4EF;color:#125444;padding:10px 14px;font-size:14px}
+#share-numbers:hover,#save-image:hover{background:#DCEFE7}
+#share-numbers:disabled,#save-image:disabled{color:#a1a8b7;cursor:default;background:transparent}
+[data-theme="dark"] #share-numbers,[data-theme="dark"] #save-image{background:#1D3933;color:#B6E3D3}
+[data-theme="dark"] #share-numbers:hover,[data-theme="dark"] #save-image:hover{background:#26483F}
+[data-theme="dark"] #share-numbers:disabled,[data-theme="dark"] #save-image:disabled{color:#535d73;background:transparent}
+.manual-check-panel{margin-top:22px;border-radius:18px;background:#f7f9fd;border:1px solid #e2e7f4;text-align:left;overflow:hidden}
+.manual-check-panel>summary{list-style:none;cursor:pointer;padding:14px 18px;font-weight:bold;font-size:15px;color:#202942;background:#f1f4fb}
+.manual-check-panel>summary::-webkit-details-marker{display:none}
+.manual-check-body{padding:16px 18px}
+.manual-check-form{display:grid;gap:10px}
+.manual-check-row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px}
+.manual-check-submit{background:#176B57;color:white;padding:11px 16px;font-size:14px;width:100%}
+.manual-check-submit:hover{background:#125444}
+.manual-check-result{margin-top:12px;display:none}
+.manual-check-box{background:white;border:1px solid #e2e7f4;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.6}
+.manual-check-label{font-size:12px;font-weight:bold;color:#525d75;margin:8px 0 4px}
+.manual-check-label:first-child{margin-top:0}
+.mini-ball.is-hit{box-shadow:0 0 0 3px #176B57,inset 0 -3px 0 #00000015}
+.mini-ball.is-bonus-hit{box-shadow:0 0 0 3px #e5aa16,inset 0 -3px 0 #00000015}
+.mini-ball.is-miss{opacity:.42}
+[data-theme="dark"] .manual-check-panel{background:#131929;border-color:#2a3550}
+[data-theme="dark"] .manual-check-panel>summary{background:#161f33;color:#eef2ff}
+[data-theme="dark"] .manual-check-box{background:#1d273b;border-color:#32405f;color:#eef2ff}
+[data-theme="dark"] .manual-check-label{color:#9aa5bc}
+[data-theme="dark"] .mini-ball.is-hit{box-shadow:0 0 0 3px #9ED5C3,inset 0 -3px 0 #00000015}
+.site-footer{margin-top:26px;padding-top:18px;border-top:1px solid #e4e7ef;text-align:center;font-size:12px;color:#6c768d;line-height:1.85}
+.site-footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.site-footer a{color:#176B57;font-weight:bold;text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+.guide-pill-link{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#E8F4EF;color:#125444;font-size:13px}
+.guide-pill-link:hover{background:#DCEFE7;text-decoration:none}
+[data-theme="dark"] .site-footer{border-top-color:#2d3852;color:#9aa5bc}
+[data-theme="dark"] .site-footer a{color:#9ED5C3}
+[data-theme="dark"] .guide-pill-link{background:#1D3933;color:#D6F4E8}
+[data-theme="dark"] .guide-pill-link:hover{background:#26483F}
+@media(max-width:480px){
+  .manual-check-row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -420,8 +461,10 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
 
 <div id="balls" class="sets" role="status" aria-live="polite" aria-label="아직 추천된 번호가 없습니다"><p class="description">버튼을 눌러 추천 번호 5세트를 확인하세요.</p></div>
 <button id="generate" type="button">로또 번호 5세트 추천받기 ↻</button>
-<div>
-  <button id="copy" type="button" disabled>5세트 모두 복사하기</button>
+<div class="action-buttons">
+  <button id="copy" type="button" disabled>5세트 복사</button>
+  <button id="share-numbers" type="button" disabled>공유하기</button>
+  <button id="save-image" type="button" disabled>이미지로 저장</button>
   <button id="save-record" type="button" disabled>이 5세트 기록 저장하기</button>
 </div>
 <p id="status" role="status" aria-live="polite"></p>
@@ -429,6 +472,26 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
 
 <!-- 기기 저장 기록 영역 -->
 <div id="official-link-area"></div>
+<details id="manual-check-details" class="manual-check-panel">
+  <summary>🎯 회차 · 번호 직접 대조하기</summary>
+  <div class="manual-check-body">
+    <form id="manual-check-form" class="manual-check-form" novalidate>
+      <div class="manual-check-row">
+        <label class="form-row">
+          <span class="form-label">회차</span>
+          <input id="manual-round" class="input-field" type="number" min="1" step="1" placeholder="예: 1255" aria-label="조회할 로또 회차" required>
+        </label>
+        <label class="form-row">
+          <span class="form-label">내 번호 6개 (쉼표·공백 구분)</span>
+          <input id="manual-numbers" class="input-field" type="text" placeholder="예: 4, 14, 16, 23, 31, 45" aria-label="대조할 번호 6개" required>
+        </label>
+      </div>
+      <button id="manual-check-btn" type="submit" class="manual-check-submit">당첨 번호 대조하기</button>
+    </form>
+    <div id="manual-check-error" class="error-msg" role="alert"></div>
+    <div id="manual-check-result" class="manual-check-result" aria-live="polite"></div>
+  </div>
+</details>
 <section id="records-section" class="records-panel" aria-label="당첨 내역 확인하기">
   <div class="records-header">
     <h2>🔍 당첨 내역 확인하기</h2>
@@ -444,6 +507,14 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
     <p class="description" style="font-size:13px;margin:0">아직 저장된 기록이 없습니다. 번호를 생성한 뒤 ‘이 5세트 기록 저장하기’를 눌러 보관할 수 있습니다.</p>
   </div>
 </section>
+
+<footer class="site-footer" aria-label="사이트 안내 및 책임 있는 구매 고지">
+  <div class="site-footer-links">
+    <a class="guide-pill-link" href="./guide.html">📘 로또 확률 · 수령 · 세금 가이드 보기</a>
+  </div>
+  <div>복권은 <strong>만 19세 이상</strong>만 구매할 수 있습니다. · 도박 문제 상담: 한국도박문제예방치유원 <strong>1336</strong> (24시간 무료)</div>
+  <div>본 사이트는 동행복권 및 복권위원회와 무관한 개인 운영 오락용 사이트입니다.</div>
+</footer>
 </main>
 
 <script>
@@ -657,6 +728,8 @@ let drawResultCache = {}; // round -> draw data
 
 const balls = document.getElementById('balls');
 const copyButton = document.getElementById('copy');
+const shareButton = document.getElementById('share-numbers');
+const saveImageButton = document.getElementById('save-image');
 const saveRecordButton = document.getElementById('save-record');
 const status = document.getElementById('status');
 const themeToggle = document.getElementById('theme-toggle');
@@ -2610,6 +2683,8 @@ function renderSets() {
   generate.textContent = lockedSets.size ? '고정하지 않은 세트 다시 뽑기' : currentMode === 'personal' ? '사주 번호 다시 뽑기 ↻' : '로또 번호 5세트 추천받기 ↻';
   balls.setAttribute('aria-label', '추천 번호 5세트: ' + formatNumbers());
   copyButton.disabled = false;
+  if (shareButton) shareButton.disabled = false;
+  if (saveImageButton) saveImageButton.disabled = false;
   saveRecordButton.disabled = false;
   if (currentMode === 'personal' && currentPersonalMeta) {
     status.textContent = `선택한 날짜(${currentPersonalMeta.selectedDate}) 기준으로 개인화 번호 5세트가 준비됐어요!`;
@@ -2669,6 +2744,76 @@ copyButton.addEventListener('click', async () => {
     status.appendChild(input); input.focus(); input.select();
   }
 });
+
+// 공유 텍스트 생성 (출생 정보·선택 날짜·시드는 절대 포함하지 않음)
+function buildShareText() {
+  return '로또 추천 번호 5세트\n' + formatNumbers() + '\n\n※ 모든 유효한 번호 조합의 당첨 확률은 동일합니다.';
+}
+
+async function shareCurrentNumbers() {
+  if (currentNumbers.length === 0) return;
+  const text = buildShareText();
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: '로또 추천 번호 5세트', text });
+      status.textContent = '추천 번호를 공유했습니다.';
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = '공유할 번호를 복사했습니다. 카카오톡 등에 붙여넣어 공유하세요.';
+  } catch {
+    status.textContent = '공유 기능을 지원하지 않는 환경입니다. 5세트 복사 버튼을 이용해 주세요.';
+  }
+}
+
+// 현재 추천 번호 5세트 PNG 이미지 저장 (출생 정보·선택 날짜·시드 미포함)
+function saveCurrentNumbersImage() {
+  if (currentNumbers.length === 0) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 130 + 54 * currentNumbers.length;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    status.textContent = '이 브라우저에서는 이미지 저장을 지원하지 않습니다.';
+    return;
+  }
+  ctx.fillStyle = '#f3f6ff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#182033';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('로또 추천 번호 5세트', 26, 44);
+  ctx.font = '15px sans-serif';
+  ctx.fillStyle = '#525d75';
+  ctx.fillText('오락용 추천 번호 · 실제 복권이 아닙니다 (모든 조합의 확률은 동일)', 26, 72);
+  currentNumbers.forEach((set, i) => {
+    const y = 115 + i * 54;
+    ctx.fillStyle = '#182033';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText(String.fromCharCode(65 + i), 28, y + 6);
+    set.forEach((n, j) => {
+      const x = 84 + j * 68;
+      ctx.fillStyle = ['#e5aa16', '#448bd4', '#dc6470', '#7a8495', '#52a773'][Math.min(4, Math.floor((n - 1) / 10))];
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(String(n), x - (n < 10 ? 5 : 10), y + 6);
+    });
+  });
+  const link = document.createElement('a');
+  link.download = 'lotto-numbers.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  status.textContent = '추천 번호 5세트 이미지를 저장했습니다.';
+}
+
+if (shareButton) shareButton.addEventListener('click', shareCurrentNumbers);
+if (saveImageButton) saveImageButton.addEventListener('click', saveCurrentNumbersImage);
 
 // ============================================================================
 // 오늘 날짜 및 지난회차 공식 당첨 데이터 표시
@@ -2746,6 +2891,8 @@ async function loadLastDraw() {
     if (parsed.date !== expectedLatestDrawDate(Date.now())) throw new Error('Not the latest scheduled draw');
     verifiedLatestDraw = parsed;
     drawResultCache[parsed.round] = parsed;
+    const manualRoundEl = document.getElementById('manual-round');
+    if (manualRoundEl) manualRoundEl.placeholder = '예: ' + parsed.round;
     renderLastDraw(parsed);
     updatePeriodHint();
     renderSavedRecords();
@@ -2911,6 +3058,8 @@ function invalidateSajuResults() {
   personalSeed = null;
   balls.replaceChildren();
   copyButton.disabled = true;
+  if (shareButton) shareButton.disabled = true;
+  if (saveImageButton) saveImageButton.disabled = true;
   saveRecordButton.disabled = true;
   const generate = document.getElementById('generate');
   generate.disabled = true;
@@ -3389,6 +3538,151 @@ function evaluateSetMatch(setNumbers, draw) {
   const prize = draw.prizes?.[rank-1];
   return hits + '개' + (bonus ? ' + 보너스' : '') + ' 일치 · ' + rank + '등 당첨 · ' +
     (prize ? prize.toLocaleString('ko-KR') + '원(해당 회차 기준)' : '당첨금 확인 대기');
+}
+
+// ============================================================================
+// 회차·번호 직접 대조하기
+// ============================================================================
+function parseManualNumbers(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    return { ok: false, error: '번호 6개를 입력해 주세요. (예: 4, 14, 16, 23, 31, 45)' };
+  }
+  const tokens = rawText.trim().split(/[\s,\/\-]+/).filter(Boolean);
+  if (tokens.length !== 6) {
+    return { ok: false, error: '번호는 1~45 사이 숫자로 정확히 6개를 입력해 주세요.' };
+  }
+  const nums = [];
+  for (const tok of tokens) {
+    if (!/^\d+$/.test(tok)) {
+      return { ok: false, error: `숫자가 아닌 값('${tok}')이 포함되어 있습니다.` };
+    }
+    const n = Number(tok);
+    if (!Number.isInteger(n) || n < 1 || n > 45) {
+      return { ok: false, error: '모든 번호는 1부터 45 사이의 정수여야 합니다.' };
+    }
+    if (nums.includes(n)) {
+      return { ok: false, error: `중복된 번호(${n})가 있습니다. 서로 다른 6개 번호를 입력해 주세요.` };
+    }
+    nums.push(n);
+  }
+  return { ok: true, numbers: nums.sort((a, b) => a - b) };
+}
+
+async function fetchDrawByRound(round) {
+  if (!Number.isSafeInteger(round) || round < 1) {
+    return { ok: false, reason: 'invalid', message: '회차 번호는 1 이상의 정수로 입력해 주세요.' };
+  }
+  const cached = drawResultCache[round];
+  if (cached && validDraw(cached, round, cached.date)) {
+    return { ok: true, draw: cached };
+  }
+  try {
+    const res = await fetch('https://smok95.github.io/lotto/results/' + round + '.json');
+    if (!res.ok) {
+      if (res.status === 404 || res.status === 410) {
+        return { ok: false, reason: 'missing', message: `제${round}회 추첨 결과를 아직 찾을 수 없습니다. 추첨 전이거나 데이터가 아직 반영되지 않았을 수 있습니다.` };
+      }
+      return { ok: false, reason: 'error', message: '추첨 결과를 불러오는 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' };
+    }
+    let data;
+    try { data = await res.json(); } catch {
+      return { ok: false, reason: 'invalid', message: '받은 추첨 데이터 형식을 확인할 수 없습니다.' };
+    }
+    const parsed = {
+      round: data?.draw_no,
+      date: normalizeDrawDate(data?.date),
+      numbers: data?.numbers,
+      bonus: data?.bonus_no,
+      prizes: drawPrizes(data || {})
+    };
+    if (!validDraw(parsed, round, parsed.date)) {
+      return { ok: false, reason: 'invalid', message: '조회된 회차 데이터가 올바르지 않아 대조를 진행할 수 없습니다.' };
+    }
+    drawResultCache[round] = parsed;
+    return { ok: true, draw: parsed };
+  } catch {
+    return { ok: false, reason: 'error', message: '네트워크 오류로 추첨 결과를 불러오지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.' };
+  }
+}
+
+const manualCheckForm = document.getElementById('manual-check-form');
+if (manualCheckForm) {
+  manualCheckForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('manual-check-error');
+    const resEl = document.getElementById('manual-check-result');
+    const roundVal = Number(document.getElementById('manual-round').value.trim());
+    const numbersRaw = document.getElementById('manual-numbers').value;
+
+    errEl.style.display = 'none';
+    errEl.textContent = '';
+    resEl.style.display = 'none';
+    resEl.replaceChildren();
+
+    if (!Number.isSafeInteger(roundVal) || roundVal < 1) {
+      errEl.textContent = '조회할 회차 번호를 1 이상의 숫자로 입력해 주세요.';
+      errEl.style.display = 'block';
+      return;
+    }
+    const parsedNums = parseManualNumbers(numbersRaw);
+    if (!parsedNums.ok) {
+      errEl.textContent = parsedNums.error;
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const loadingBox = document.createElement('div');
+    loadingBox.className = 'manual-check-box';
+    loadingBox.textContent = `제${roundVal}회 당첨 번호를 조회하고 있습니다...`;
+    resEl.appendChild(loadingBox);
+    resEl.style.display = 'block';
+
+    const result = await fetchDrawByRound(roundVal);
+    resEl.replaceChildren();
+    if (!result.ok) {
+      resEl.style.display = 'none';
+      errEl.textContent = result.message;
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const draw = result.draw;
+    const myNums = parsedNums.numbers;
+    const rank = matchRank(myNums, draw);
+    const won = rank < 6;
+
+    const box = document.createElement('div');
+    box.className = 'manual-check-box';
+
+    const drawLabel = document.createElement('div');
+    drawLabel.className = 'manual-check-label';
+    drawLabel.textContent = `제${draw.round}회 당첨 번호 (${formatRecordDate(draw.date) || draw.date})`;
+
+    const myLabel = document.createElement('div');
+    myLabel.className = 'manual-check-label';
+    myLabel.textContent = '내가 입력한 번호 (일치 번호 강조)';
+
+    const myBalls = document.createElement('div');
+    myBalls.className = 'record-balls';
+    for (const n of myNums) {
+      const ball = document.createElement('span');
+      const isMainHit = draw.numbers.includes(n);
+      const isBonusHit = !isMainHit && n === draw.bonus;
+      ball.className = 'mini-ball ' + color(n) + (isMainHit ? ' is-hit' : isBonusHit ? ' is-bonus-hit' : ' is-miss');
+      ball.textContent = n;
+      if (isMainHit) ball.title = '당첨번호 일치';
+      else if (isBonusHit) ball.title = '보너스번호 일치';
+      myBalls.appendChild(ball);
+    }
+
+    const summary = document.createElement('div');
+    summary.className = 'record-result-line' + (won ? ' is-winning' : '');
+    summary.textContent = evaluateSetMatch(myNums, draw);
+
+    box.append(drawLabel, recordBalls(draw.numbers, draw.bonus), myLabel, myBalls, summary);
+    resEl.appendChild(box);
+    resEl.style.display = 'block';
+  });
 }
 
 function normalizeDrawDate(value) {
