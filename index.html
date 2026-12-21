@@ -3301,6 +3301,18 @@ const DAILY_TEXT = {
     head: '배우고 도움받기 딱 좋은 날이다', headTitle: '도움을 청하라 한 까닭', headDesc: '오늘은 너를 거들어 줄 기운이 들어오는 날이야. 모르는 건 끙끙대지 말고 물어보거라.', people: '어른 말씀 한마디가 큰 힘이 되겠구나' }
 };
 
+// 운세 칸 마지막 문장: 날짜에 따라 하루에 하나씩 돌아감
+const HALMI_CLOSINGS = [
+  '사는 게 팍팍해도 알고 보면, 로또보다 귀한 게 네 오늘 하루란다.',
+  '팍팍한 세상살이에도 용케 버텼구나. 로또보다 귀한 게 네 오늘 하루란다.',
+  '아이고, 로또가 대수냐. 밥 잘 먹고 무사히 넘긴 하루가 더 큰 복이니라.',
+  '로또는 운이지만, 오늘 하루는 네 것이란다.',
+  '일이 안 풀려도 기죽지 마라. 너한테는 로또보다 귀한 오늘이 있느니라.'
+];
+function halmiClosing(y, m, d) {
+  return HALMI_CLOSINGS[Math.floor(Date.UTC(y, m - 1, d) / 86400000) % HALMI_CLOSINGS.length];
+}
+
 function josaIGa(word) {
   return (word.charCodeAt(word.length - 1) - 0xAC00) % 28 ? '이' : '가';
 }
@@ -3438,7 +3450,7 @@ function renderDailyFortune(saju, daeunProfile, birthParams) {
     add(list, 'li', reason.terms.join(' '));
     add(list, 'li', reason.plain);
   }
-  add(box, 'p', '재미로 보는 풀이란다. 당첨 확률하고는 아무 상관 없느니라.');
+  add(box, 'p', halmiClosing(today.year, today.month, today.day));
 }
 
 function renderSajuResult(saju, daeunProfile, birthParams, convertedDesc, rangeStart, candidateResult) {
