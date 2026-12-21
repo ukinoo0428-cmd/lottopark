@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로또 통계 분석 | 행운의 로또 번호 추천</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:start center;background:#F4F7F5;font-family:Arial,'Malgun Gothic',sans-serif;color:#202942;padding:24px;line-height:1.65}
+.card{width:100%;max-width:760px;background:white;border-radius:28px;padding:40px 28px;box-shadow:0 20px 70px #26355a12;position:relative}
+.top-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.nav-links{display:flex;flex-wrap:wrap;gap:8px}
+.nav-link{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#E8F4EF;color:#125444;text-decoration:none;font-size:13px;font-weight:bold}
+.nav-link:hover{background:#DCEFE7}
+.nav-link:focus-visible,#theme-toggle:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #268471;outline-offset:3px}
+#theme-toggle{padding:8px 14px;font-size:13px;border-radius:999px;background:#F4F7F5;color:#202942;border:1px solid #e4e7ef;cursor:pointer;font-weight:bold;font-family:inherit}
+#theme-toggle:hover{background:#e4e9f5}
+.label{font-size:12px;letter-spacing:3px;color:#176B57;font-weight:bold}
+h1{font-size:26px;letter-spacing:-0.6px;margin:8px 0 10px}
+.intro{font-size:14px;color:#5d677e;margin:0 0 14px}
+.notice-banner{padding:12px 14px;border-radius:12px;background:#E8F4EF;border:1px solid #B7D7CC;color:#125444;font-size:13px;font-weight:bold;margin:0 0 20px}
+.status-box{padding:16px;border-radius:14px;background:#f7f9fd;border:1px solid #e2e7f4;text-align:center;font-size:14px;color:#525d75;margin:16px 0}
+.status-box.is-error{background:#fff0f2;border-color:#f7c6cc;color:#c93b4b}
+.stats-section{margin:20px 0;padding:20px;border-radius:18px;background:#f7f9fd;border:1px solid #e6ebf5}
+.section-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.section-head h2{font-size:18px;margin:0;color:#176B57}
+.section-meta{font-size:12px;color:#6c768d;margin:0 0 12px}
+.tab-group{display:inline-flex;flex-wrap:wrap;gap:6px}
+.tab-btn{border:1px solid #cfd7e8;border-radius:999px;background:white;color:#243148;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;font-family:inherit}
+.tab-btn[aria-pressed="true"]{background:#176B57;border-color:#176B57;color:white}
+
+/* 로또 공 색상 */
+.mini-ball{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;color:white;font-size:13px;font-weight:bold;box-shadow:inset 0 -3px 0 #00000018;flex-shrink:0}
+.yellow{background:#e5aa16}
+.blue{background:#448bd4}
+.red{background:#dc6470}
+.gray{background:#7a8495}
+.green{background:#52a773}
+.mini-plus{font-size:14px;font-weight:bold;color:#717b91;margin:0 2px}
+
+/* TOP 15 그리드 */
+.top15-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.top-card{background:white;border:1px solid #e2e7f4;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.top-rank{font-size:11px;font-weight:bold;color:#717b91}
+.top-count{font-size:13px;font-weight:bold;color:#202942}
+.top-pct{font-size:11px;color:#6c768d}
+
+/* 1~45 전체 출현 횟수 */
+.freq-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.freq-row{background:white;border:1px solid #e2e7f4;border-radius:10px;padding:8px 10px;display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:8px}
+.freq-bar-wrap{height:10px;background:#e9edf5;border-radius:999px;overflow:hidden}
+.freq-bar{height:100%;border-radius:999px;background:#176B57}
+.freq-num-count{font-size:12px;font-weight:bold;color:#202942;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* 회차별 상세 분석 */
+.draw-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.draw-controls input{width:110px;padding:8px 10px;border:1px solid #cfd7e8;border-radius:10px;font:inherit;font-size:14px;background:white;color:#202942}
+.ctrl-btn{border:1px solid #cfd7e8;border-radius:10px;background:white;color:#243148;padding:8px 12px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit}
+.ctrl-btn.primary{background:#176B57;border-color:#176B57;color:white}
+.ctrl-btn:disabled{opacity:.45;cursor:default}
+.draw-summary-card{background:white;border:1px solid #e2e7f4;border-radius:14px;padding:16px;margin-bottom:14px}
+.draw-summary-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:14px}
+.draw-round-badge{font-weight:bold;color:#176B57;background:#E8F4EF;padding:4px 10px;border-radius:999px}
+.draw-balls-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.draw-prize-line{font-size:13px;color:#525d75;margin-top:8px;padding-top:8px;border-top:1px dashed #dde3f0}
+.metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.metric-box{background:#f7f9fd;border:1px solid #e2e7f4;border-radius:12px;padding:10px 12px}
+.metric-label{font-size:11px;color:#6c768d;display:block;margin-bottom:3px}
+.metric-val{font-size:15px;font-weight:bold;color:#202942}
+.bucket-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.bucket-chip{background:#f7f9fd;border:1px solid #e2e7f4;border-radius:10px;padding:7px 4px;text-align:center;font-size:12px}
+.bucket-chip strong{display:block;font-size:14px;color:#176B57}
+
+/* 최근 20회 추이 테이블 */
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;background:white;border-radius:10px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid #e6ebf5;text-align:center;white-space:nowrap}
+th{background:#eef3f9;color:#202942;font-weight:bold}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f1f6f4}
+tbody tr.is-selected{background:#E8F4EF}
+tr:last-child td{border-bottom:0}
+
+.site-footer{margin-top:26px;padding-top:18px;border-top:1px solid #e4e7ef;text-align:center;font-size:12px;color:#6c768d;line-height:1.85}
+.site-footer a{color:#176B57;font-weight:bold;text-decoration:none}
+.site-footer a:hover{text-decoration:underline}
+body,.card,.stats-section,.top-card,.freq-row,.draw-summary-card,.metric-box,.bucket-chip,#theme-toggle,table{transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+
+/* 다크모드 */
+[data-theme="dark"] body{background:#0f1420;color:#eef2ff}
+[data-theme="dark"] .card{background:#1a2234;box-shadow:0 20px 70px #00000066}
+[data-theme="dark"] .label,[data-theme="dark"] .section-head h2,[data-theme="dark"] .bucket-chip strong,[data-theme="dark"] .site-footer a{color:#9ED5C3}
+[data-theme="dark"] .intro,[data-theme="dark"] .section-meta,[data-theme="dark"] .top-rank,[data-theme="dark"] .top-pct,[data-theme="dark"] .metric-label,[data-theme="dark"] .draw-prize-line,[data-theme="dark"] .site-footer{color:#9aa5bc}
+[data-theme="dark"] .nav-link,[data-theme="dark"] .draw-round-badge,[data-theme="dark"] .notice-banner{background:#1D3933;border-color:#477D70;color:#D6F4E8}
+[data-theme="dark"] .nav-link:hover{background:#26483F}
+[data-theme="dark"] #theme-toggle,[data-theme="dark"] .tab-btn,[data-theme="dark"] .ctrl-btn,[data-theme="dark"] .draw-controls input{background:#263047;color:#eef2ff;border-color:#364362}
+[data-theme="dark"] .tab-btn[aria-pressed="true"],[data-theme="dark"] .ctrl-btn.primary{background:#176B57;border-color:#176B57;color:white}
+[data-theme="dark"] .stats-section,[data-theme="dark"] .status-box,[data-theme="dark"] .metric-box,[data-theme="dark"] .bucket-chip{background:#131929;border-color:#2a3550;color:#d6def0}
+[data-theme="dark"] .status-box.is-error{background:#35161c;border-color:#782834;color:#ff9da8}
+[data-theme="dark"] .top-card,[data-theme="dark"] .freq-row,[data-theme="dark"] .draw-summary-card,[data-theme="dark"] table{background:#1d273b;border-color:#32405f;color:#eef2ff}
+[data-theme="dark"] .top-count,[data-theme="dark"] .freq-num-count,[data-theme="dark"] .metric-val{color:#eef2ff}
+[data-theme="dark"] .freq-bar-wrap{background:#2a3550}
+[data-theme="dark"] .freq-bar{background:#52a773}
+[data-theme="dark"] th{background:#25324c;color:#eef2ff}
+[data-theme="dark"] th,[data-theme="dark"] td{border-bottom-color:#32405f}
+[data-theme="dark"] tbody tr:hover{background:#24314a}
+[data-theme="dark"] tbody tr.is-selected{background:#1D3933}
+[data-theme="dark"] .draw-prize-line,[data-theme="dark"] .site-footer{border-color:#2d3852}
+
+@media(max-width:620px){
+  body{padding:12px}
+  .card{padding:24px 14px;border-radius:20px}
+  h1{font-size:22px}
+  .stats-section{padding:14px}
+  .top15-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .freq-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <nav class="top-nav" aria-label="페이지 이동">
+    <div class="nav-links">
+      <a class="nav-link" href="./index.html">← 번호 추천</a>
+      <a class="nav-link" href="./guide.html">📘 확률·수령·세금 가이드</a>
+    </div>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="다크모드 전환">🌙 다크모드</button>
+  </nav>
+
+  <div class="label">LOTTO 6/45 STATISTICS</div>
+  <h1>로또 당첨 번호 통계 분석</h1>
+  <p class="intro">역대 당첨 번호 데이터를 바탕으로 최근 100회 많이 나온 번호 TOP 15, 1~45번 전체 출현 횟수, 회차별 합계·홀짝·연속번호 분석을 확인할 수 있습니다.</p>
+  <div class="notice-banner" role="note">
+    과거 추첨 기록을 정리한 참고용 통계입니다. 어떤 번호가 많이 나왔더라도 다음 회차에서 모든 유효한 6개 조합의 당첨 확률(1 / 8,145,060)은 완전히 같습니다.
+  </div>
+
+  <div id="stats-status" class="status-box" role="status" aria-live="polite">
+    전체 회차 당첨 데이터를 불러오고 있습니다...
+  </div>
+
+  <div id="stats-content" style="display:none">
+    <!-- 1. 최근 100회 많이 나온 번호 TOP 15 -->
+    <section class="stats-section" aria-labelledby="sec-top15">
+      <div class="section-head">
+        <h2 id="sec-top15">🔥 많이 나온 번호 TOP 15</h2>
+        <div class="tab-group" role="group" aria-label="출현 횟수 집계 구간">
+          <button type="button" class="tab-btn" id="win-100" data-window="100" aria-pressed="true">최근 100회</button>
+          <button type="button" class="tab-btn" id="win-50" data-window="50" aria-pressed="false">최근 50회</button>
+          <button type="button" class="tab-btn" id="win-all" data-window="all" aria-pressed="false">전체 회차</button>
+        </div>
+      </div>
+      <p id="top15-meta" class="section-meta"></p>
+      <div id="top15-grid" class="top15-grid"></div>
+    </section>
+
+    <!-- 2. 1~45번 전체 출현 횟수 -->
+    <section class="stats-section" aria-labelledby="sec-freq">
+      <div class="section-head">
+        <h2 id="sec-freq">📊 1~45번 전체 출현 횟수</h2>
+        <div class="tab-group" role="group" aria-label="정렬 방식">
+          <button type="button" class="tab-btn" id="sort-num" data-sort="number" aria-pressed="true">번호순</button>
+          <button type="button" class="tab-btn" id="sort-desc" data-sort="desc" aria-pressed="false">많이 나온 순</button>
+          <button type="button" class="tab-btn" id="sort-asc" data-sort="asc" aria-pressed="false">적게 나온 순</button>
+        </div>
+      </div>
+      <p id="freq-meta" class="section-meta"></p>
+      <div id="freq-grid" class="freq-grid"></div>
+    </section>
+
+    <!-- 3. 회차별 합계 · 홀짝 · 연속번호 분석 -->
+    <section class="stats-section" aria-labelledby="sec-draw">
+      <div class="section-head">
+        <h2 id="sec-draw">🔎 회차별 합계 · 홀짝 · 연속번호 분석</h2>
+      </div>
+      <form id="draw-search-form" class="draw-controls" novalidate>
+        <button type="button" id="prev-draw-btn" class="ctrl-btn">← 이전 회차</button>
+        <input id="draw-round-input" type="number" min="1" step="1" aria-label="조회할 회차 번호" placeholder="회차 입력">
+        <button type="submit" id="search-draw-btn" class="ctrl-btn primary">조회</button>
+        <button type="button" id="next-draw-btn" class="ctrl-btn">다음 회차 →</button>
+      </form>
+      <p id="draw-search-error" class="section-meta" style="color:#c93b4b;display:none" role="alert"></p>
+
+      <div id="draw-detail-card" class="draw-summary-card"></div>
+
+      <h3 style="font-size:14px;margin:16px 0 6px">최근 20회 합계 · 홀짝 · 연속번호 추이 (행 클릭 시 상세 보기)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>회차</th>
+              <th>추첨일</th>
+              <th>당첨번호</th>
+              <th>합계</th>
+              <th>홀:짝</th>
+              <th>저:고</th>
+              <th>연속번호</th>
+            </tr>
+          </thead>
+          <tbody id="recent-draws-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <div>복권은 <strong>만 19세 이상</strong>만 구매할 수 있습니다. · 도박 문제 상담: 한국도박문제예방치유원 <strong>1336</strong> (24시간 무료)</div>
+    <div>본 사이트는 동행복권 및 복권위원회와 무관한 개인 운영 오락용 사이트입니다. · <a href="./index.html">번호 추천으로 돌아가기</a></div>
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+// ============================================================================
+// 다크모드 / 화이트모드 동기화
+// ============================================================================
+const themeToggle = document.getElementById('theme-toggle');
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.textContent = isDark ? '☀️ 화이트모드' : '🌙 다크모드';
+}
+try {
+  const savedTheme = localStorage.getItem('lotto-theme');
+  applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+} catch {
+  applyTheme('light');
+}
+themeToggle.addEventListener('click', () => {
+  const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(nextTheme);
+  try { localStorage.setItem('lotto-theme', nextTheme); } catch {}
+});
+
+// ============================================================================
+// 순수 통계 계산 함수 (보너스 제외 본번호 6개 기준)
+// ============================================================================
+function ballColor(n) {
+  return n <= 10 ? 'yellow' : n <= 20 ? 'blue' : n <= 30 ? 'red' : n <= 40 ? 'gray' : 'green';
+}
+
+function normalizeDrawRecord(raw) {
+  if (!raw || !Number.isSafeInteger(raw.draw_no) || raw.draw_no < 1) return null;
+  if (!Array.isArray(raw.numbers) || raw.numbers.length !== 6) return null;
+  const nums = raw.numbers.map(Number);
+  const bonus = Number(raw.bonus_no);
+  if (new Set(nums).size !== 6 || ![...nums, bonus].every(n => Number.isInteger(n) && n >= 1 && n <= 45) || nums.includes(bonus)) {
+    return null;
+  }
+  const dateStr = typeof raw.date === 'string' ? raw.date.slice(0, 10) : '';
+  const firstDiv = Array.isArray(raw.divisions) && raw.divisions[0] ? raw.divisions[0] : {};
+  return {
+    round: raw.draw_no,
+    date: dateStr,
+    numbers: nums.slice().sort((a, b) => a - b),
+    bonus,
+    firstPrize: Number.isSafeInteger(firstDiv.prize) ? firstDiv.prize : null,
+    firstWinners: Number.isSafeInteger(firstDiv.winners) ? firstDiv.winners : null,
+    autoWinners: Number.isSafeInteger(raw.winners_combination?.auto) ? raw.winners_combination.auto : null,
+    manualWinners: Number.isSafeInteger(raw.winners_combination?.manual) ? raw.winners_combination.manual : null
+  };
+}
+
+function computeFrequencyStats(allDraws, windowSpec) {
+  const sorted = allDraws.slice().sort((a, b) => a.round - b.round);
+  const slice = (windowSpec === 'all' || !Number.isInteger(windowSpec))
+    ? sorted
+    : sorted.slice(-windowSpec);
+  const counts = Array.from({ length: 45 }, (_, i) => ({ num: i + 1, count: 0 }));
+  for (const d of slice) {
+    for (const n of d.numbers) {
+      counts[n - 1].count++;
+    }
+  }
+  const drawCount = slice.length;
+  const maxCount = Math.max(1, ...counts.map(c => c.count));
+  const withPct = counts.map(c => ({
+    num: c.num,
+    count: c.count,
+    pct: drawCount > 0 ? (c.count / drawCount) * 100 : 0
+  }));
+  const top15 = withPct
+    .slice()
+    .sort((a, b) => b.count - a.count || a.num - b.num)
+    .slice(0, 15);
+  return {
+    fromRound: slice[0]?.round || 0,
+    toRound: slice[slice.length - 1]?.round || 0,
+    drawCount,
+    maxCount,
+    counts: withPct,
+    top15
+  };
+}
+
+function analyzeSingleDraw(draw, prevDraw) {
+  const nums = draw.numbers.slice().sort((a, b) => a - b);
+  const sum = nums.reduce((acc, n) => acc + n, 0);
+  const odd = nums.filter(n => n % 2 === 1).length;
+  const even = 6 - odd;
+  const low = nums.filter(n => n <= 22).length;
+  const high = 6 - low;
+
+  const consecutivePairs = [];
+  for (let i = 0; i < nums.length - 1; i++) {
+    if (nums[i + 1] - nums[i] === 1) {
+      consecutivePairs.push(`${nums[i]}-${nums[i + 1]}`);
+    }
+  }
+
+  const buckets = [0, 0, 0, 0, 0];
+  for (const n of nums) {
+    buckets[Math.min(4, Math.floor((n - 1) / 10))]++;
+  }
+
+  const carryOver = prevDraw
+    ? nums.filter(n => prevDraw.numbers.includes(n))
+    : [];
+
+  return {
+    sum,
+    odd,
+    even,
+    low,
+    high,
+    consecutivePairs,
+    buckets,
+    carryOver
+  };
+}
+
+// ============================================================================
+// 화면 상태 및 렌더링
+// ============================================================================
+let allDraws = [];
+let drawByRound = new Map();
+let activeWindow = 100;
+let activeSort = 'number';
+let selectedRound = null;
+
+function makeMiniBall(n) {
+  const span = document.createElement('span');
+  span.className = 'mini-ball ' + ballColor(n);
+  span.textContent = String(n);
+  return span;
+}
+
+function renderFrequencySections() {
+  const stats = computeFrequencyStats(allDraws, activeWindow);
+  const winLabel = activeWindow === 'all' ? `전체 ${stats.drawCount}회` : `최근 ${stats.drawCount}회`;
+  document.getElementById('top15-meta').textContent =
+    `집계 구간: 제${stats.fromRound}회 ~ 제${stats.toRound}회 (${winLabel} · 보너스 번호 제외 본번호 6개 기준, 동률 시 번호 오름차순)`;
+  document.getElementById('freq-meta').textContent =
+    `동일 구간(${winLabel}, 제${stats.fromRound}회 ~ 제${stats.toRound}회) 기준 1~45번 전체 출현 횟수입니다.`;
+
+  const top15El = document.getElementById('top15-grid');
+  top15El.replaceChildren(...stats.top15.map((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'top-card';
+    const rank = document.createElement('span');
+    rank.className = 'top-rank';
+    rank.textContent = `${idx + 1}위`;
+    const count = document.createElement('span');
+    count.className = 'top-count';
+    count.textContent = `${item.count}회`;
+    const pct = document.createElement('span');
+    pct.className = 'top-pct';
+    pct.textContent = `${item.pct.toFixed(1)}%`;
+    card.append(rank, makeMiniBall(item.num), count, pct);
+    return card;
+  }));
+
+  const sortedAll = stats.counts.slice();
+  if (activeSort === 'desc') sortedAll.sort((a, b) => b.count - a.count || a.num - b.num);
+  else if (activeSort === 'asc') sortedAll.sort((a, b) => a.count - b.count || a.num - b.num);
+  else sortedAll.sort((a, b) => a.num - b.num);
+
+  const freqEl = document.getElementById('freq-grid');
+  freqEl.replaceChildren(...sortedAll.map(item => {
+    const row = document.createElement('div');
+    row.className = 'freq-row';
+    const barWrap = document.createElement('div');
+    barWrap.className = 'freq-bar-wrap';
+    const bar = document.createElement('div');
+    bar.className = 'freq-bar';
+    bar.style.width = `${Math.round((item.count / stats.maxCount) * 100)}%`;
+    barWrap.appendChild(bar);
+    const label = document.createElement('span');
+    label.className = 'freq-num-count';
+    label.textContent = `${item.count}회`;
+    row.append(makeMiniBall(item.num), barWrap, label);
+    return row;
+  }));
+}
+
+function renderDrawDetail(round) {
+  const draw = drawByRound.get(round);
+  if (!draw) return;
+  selectedRound = round;
+  document.getElementById('draw-round-input').value = String(round);
+  const minRound = allDraws[0]?.round || 1;
+  const maxRound = allDraws[allDraws.length - 1]?.round || round;
+  document.getElementById('prev-draw-btn').disabled = round <= minRound;
+  document.getElementById('next-draw-btn').disabled = round >= maxRound;
+
+  const prevDraw = drawByRound.get(round - 1) || null;
+  const analysis = analyzeSingleDraw(draw, prevDraw);
+
+  const card = document.getElementById('draw-detail-card');
+  card.replaceChildren();
+
+  const top = document.createElement('div');
+  top.className = 'draw-summary-top';
+  const badge = document.createElement('span');
+  badge.className = 'draw-round-badge';
+  badge.textContent = `제${draw.round}회`;
+  const dateEl = document.createElement('span');
+  dateEl.textContent = `추첨일: ${draw.date || '-'}`;
+  top.append(badge, dateEl);
+
+  const ballsRow = document.createElement('div');
+  ballsRow.className = 'draw-balls-row';
+  for (const n of draw.numbers) ballsRow.appendChild(makeMiniBall(n));
+  const plus = document.createElement('span');
+  plus.className = 'mini-plus';
+  plus.textContent = '+';
+  ballsRow.append(plus, makeMiniBall(draw.bonus));
+
+  const metrics = document.createElement('div');
+  metrics.className = 'metrics-grid';
+  const items = [
+    ['번호 합계', `${analysis.sum}`],
+    ['홀 : 짝', `${analysis.odd} : ${analysis.even}`],
+    ['저(1~22) : 고(23~45)', `${analysis.low} : ${analysis.high}`],
+    ['연속 번호', analysis.consecutivePairs.length ? analysis.consecutivePairs.join(', ') : '없음'],
+    ['직전 회차 이월수', prevDraw ? (analysis.carryOver.length ? analysis.carryOver.join(', ') : '없음') : '-'],
+    ['1등 자동 / 수동', (draw.autoWinners != null || draw.manualWinners != null)
+      ? `자동 ${draw.autoWinners ?? '-'} · 수동 ${draw.manualWinners ?? '-'}`
+      : '데이터 없음']
+  ];
+  for (const [lbl, val] of items) {
+    const box = document.createElement('div');
+    box.className = 'metric-box';
+    const l = document.createElement('span');
+    l.className = 'metric-label';
+    l.textContent = lbl;
+    const v = document.createElement('span');
+    v.className = 'metric-val';
+    v.textContent = val;
+    box.append(l, v);
+    metrics.appendChild(box);
+  }
+
+  const bucketLabels = ['1~10', '11~20', '21~30', '31~40', '41~45'];
+  const bucketRow = document.createElement('div');
+  bucketRow.className = 'bucket-row';
+  analysis.buckets.forEach((cnt, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'bucket-chip';
+    const strong = document.createElement('strong');
+    strong.textContent = `${cnt}개`;
+    chip.append(document.createTextNode(bucketLabels[idx]), strong);
+    bucketRow.appendChild(chip);
+  });
+
+  card.append(top, ballsRow, metrics, bucketRow);
+
+  if (draw.firstPrize) {
+    const prizeLine = document.createElement('div');
+    prizeLine.className = 'draw-prize-line';
+    prizeLine.textContent = `1등 당첨금: ${draw.firstPrize.toLocaleString('ko-KR')}원` +
+      (draw.firstWinners ? ` (1인당 · ${draw.firstWinners}명)` : '');
+    card.appendChild(prizeLine);
+  }
+
+  renderRecentDrawsTable();
+}
+
+function renderRecentDrawsTable() {
+  const tbody = document.getElementById('recent-draws-tbody');
+  const recent = allDraws.slice(-20).reverse();
+  tbody.replaceChildren(...recent.map(d => {
+    const prev = drawByRound.get(d.round - 1) || null;
+    const a = analyzeSingleDraw(d, prev);
+    const tr = document.createElement('tr');
+    if (d.round === selectedRound) tr.className = 'is-selected';
+    tr.addEventListener('click', () => renderDrawDetail(d.round));
+
+    const cells = [
+      `제${d.round}회`,
+      d.date || '-',
+      `${d.numbers.join(', ')} + ${d.bonus}`,
+      String(a.sum),
+      `${a.odd}:${a.even}`,
+      `${a.low}:${a.high}`,
+      a.consecutivePairs.length ? a.consecutivePairs.join(', ') : '없음'
+    ];
+    for (const text of cells) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.appendChild(td);
+    }
+    return tr;
+  }));
+}
+
+// ============================================================================
+// 이벤트 바인딩 및 데이터 로드
+// ============================================================================
+for (const id of ['win-100', 'win-50', 'win-all']) {
+  document.getElementById(id).addEventListener('click', e => {
+    const val = e.currentTarget.dataset.window;
+    activeWindow = val === 'all' ? 'all' : Number(val);
+    for (const bid of ['win-100', 'win-50', 'win-all']) {
+      document.getElementById(bid).setAttribute('aria-pressed', String(bid === id));
+    }
+    renderFrequencySections();
+  });
+}
+
+for (const id of ['sort-num', 'sort-desc', 'sort-asc']) {
+  document.getElementById(id).addEventListener('click', e => {
+    activeSort = e.currentTarget.dataset.sort;
+    for (const bid of ['sort-num', 'sort-desc', 'sort-asc']) {
+      document.getElementById(bid).setAttribute('aria-pressed', String(bid === id));
+    }
+    renderFrequencySections();
+  });
+}
+
+document.getElementById('prev-draw-btn').addEventListener('click', () => {
+  if (selectedRound != null && drawByRound.has(selectedRound - 1)) {
+    document.getElementById('draw-search-error').style.display = 'none';
+    renderDrawDetail(selectedRound - 1);
+  }
+});
+
+document.getElementById('next-draw-btn').addEventListener('click', () => {
+  if (selectedRound != null && drawByRound.has(selectedRound + 1)) {
+    document.getElementById('draw-search-error').style.display = 'none';
+    renderDrawDetail(selectedRound + 1);
+  }
+});
+
+document.getElementById('draw-search-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const errEl = document.getElementById('draw-search-error');
+  const target = Number(document.getElementById('draw-round-input').value.trim());
+  if (!Number.isSafeInteger(target) || !drawByRound.has(target)) {
+    const maxR = allDraws[allDraws.length - 1]?.round || '';
+    errEl.textContent = `조회할 수 없는 회차입니다. (1 ~ ${maxR}회 사이 회차를 입력해 주세요)`;
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+  renderDrawDetail(target);
+});
+
+async function loadAllDraws() {
+  const statusEl = document.getElementById('stats-status');
+  const contentEl = document.getElementById('stats-content');
+  try {
+    const res = await fetch('https://smok95.github.io/lotto/results/all.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rawList = await res.json();
+    if (!Array.isArray(rawList) || rawList.length === 0) throw new Error('Empty data');
+    const normalized = rawList.map(normalizeDrawRecord).filter(Boolean).sort((a, b) => a.round - b.round);
+    if (normalized.length === 0) throw new Error('No valid draws');
+
+    allDraws = normalized;
+    drawByRound = new Map(allDraws.map(d => [d.round, d]));
+
+    statusEl.style.display = 'none';
+    contentEl.style.display = 'block';
+    renderFrequencySections();
+    renderDrawDetail(allDraws[allDraws.length - 1].round);
+  } catch {
+    statusEl.className = 'status-box is-error';
+    statusEl.textContent = '전체 당첨 데이터를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 새로고침해 주세요.';
+    contentEl.style.display = 'none';
+  }
+}
+
+loadAllDraws();
+</script>
+</body>
+</html>
