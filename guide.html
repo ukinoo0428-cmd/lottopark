@@ -216,6 +216,7 @@ body,.card,.guide-section,#theme-toggle,table{transition:background-color .2s ea
   <footer class="site-footer">
     <div>복권은 만 19세 이상만 구매할 수 있습니다. · 도박 문제 상담: 한국도박문제예방치유원 <strong>1336</strong></div>
     <div>본 사이트는 동행복권과 무관한 개인 운영 오락용 사이트입니다. · <a href="./index.html">번호 추천으로 돌아가기</a></div>
+    <div>방문 통계를 위해 Google Analytics 쿠키를 사용합니다. 입력한 출생 정보는 보내지 않습니다.</div>
   </footer>
 </main>
 
@@ -239,6 +240,19 @@ themeToggle.addEventListener('click', () => {
   applyTheme(nextTheme);
   try { localStorage.setItem('lotto-theme', nextTheme); } catch {}
 });
+</script>
+<!-- 방문 통계(Google Analytics 4). 게시된 사이트(https)에서만 동작하며 입력값은 보내지 않음 -->
+<script>
+if (location.protocol === 'https:') {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-1ESLKG21G2', { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-1ESLKG21G2';
+  document.head.appendChild(ga);
+}
 </script>
 </body>
 </html>
