@@ -1876,6 +1876,7 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
     effectiveStrong, hasIljinSupport, hasDaeunSupport, hasStemHapWithDM, hasBranchHap, natalOuterChung, natalHyeong, validSlots
   } = ctx;
 
+  const hyeong = natalHyeong.length > 0; // 형이 있는 날은 ‘조화’라는 표현을 쓰지 않음
   const pros = [];
   const cautions = [];
 
@@ -1892,19 +1893,19 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
     } else if (ruleId === 'RULE-FAV-NATAL-DAY-YUKHAP') {
       pros.push(`[${ruleId}] 일진 지지(${BRANCHES[iljin.branch]})가 원국 일지(${BRANCHES[saju.dayPillar.branch]})와 육합 관계를 이루어 일지·월지와의 충(沖) 없이 유정하게 연결됩니다.`);
     } else if (ruleId === 'RULE-FAV-NATAL-SAMHAP') {
-      pros.push(`[${ruleId}] 일진 지지(${BRANCHES[iljin.branch]})가 원국 지지와 삼합 반합 관계를 이루어 일지·월지와의 충(沖) 없이 조화롭게 연결됩니다.`);
+      pros.push(`[${ruleId}] 일진 지지(${BRANCHES[iljin.branch]})가 원국 지지와 삼합 반합 관계를 이루어 일지·월지와의 충(沖) 없이 ${hyeong ? '' : '조화롭게 '}연결됩니다.`);
     } else if (ruleId === 'RULE-FAV-DAEUN-HARMONY' && activeDaeun) {
-      pros.push(`[${ruleId}] 적용 대운(${activeDaeun.ganji})의 지지와 일진 지지가 합(조화)을 이루어 대운의 흐름과 당일 일진이 부드럽게 맞물립니다.`);
+      pros.push(`[${ruleId}] 적용 대운(${activeDaeun.ganji})의 지지와 일진 지지가 ${hyeong ? '합을' : '합(조화)을'} 이루어 대운의 흐름과 당일 일진이 ${hyeong ? '' : '부드럽게 '}맞물립니다.`);
     } else if (ruleId === 'RULE-FAV-DAEUN-SYNERGY' && activeDaeun) {
       pros.push(`[${ruleId}] 적용 대운(${activeDaeun.ganji})의 억부 보완 방향과 당일 일진(${iljin.ganji})의 식상·재성 흐름이 서로 호응합니다.`);
     } else if (ruleId === 'RULE-FAV-SEUN-WOLUN-BRIDGE') {
       pros.push(`[${ruleId}] 세운(${seun.ganji})·월운(${wolun.ganji})의 식상·재성 흐름이 당일 일진과 교차 호응하여 흐름을 뒷받침합니다.`);
     } else if (ruleId === 'RULE-FAV-SLOT-SYNERGY' && validSlots.length > 0) {
-      pros.push(`[${ruleId}] 대한민국 내 구매 시간 후보 시진(${validSlots.map(s => `${s.label} ${s.ganji}`).join(', ')})이 원국 일지·시지 및 일진과 충(沖)하지 않고 조화·보완 기운을 더합니다.`);
+      pros.push(`[${ruleId}] 대한민국 내 구매 시간 후보 시진(${validSlots.map(s => `${s.label} ${s.ganji}`).join(', ')})이 원국 일지·시지 및 일진과 충(沖)하지 않고 ${hyeong ? '보완' : '조화·보완'} 기운을 더합니다.`);
     } else if (ruleId === 'RULE-CAUT-NATAL-YEAR-HOUR-CHUNG') {
       cautions.push(`[${ruleId}] 원국 충 주의: 일진 지지(${BRANCHES[iljin.branch]})가 원국 ${natalOuterChung.join('·')}와 충(沖) 관계입니다. 본 사이트는 일지·월지 충만 후보에서 제외합니다.`);
     } else if (ruleId === 'RULE-CAUT-HAP-DUALITY') {
-      cautions.push(`[${ruleId}] 합(合)의 양면성 안내: 일진에 합(${[hasStemHapWithDM ? '천간합' : '', hasBranchHap ? '지지합' : ''].filter(Boolean).join('·')})이 형성되어 조화·완충 작용을 기대할 수 있으나, 합이 곧바로 다른 오행으로 완전히 변하는 ‘합화(合化) 성립’을 뜻하지는 않으며 경우에 따라 기운이 묶이는(합거) 제약으로 작용할 수도 있습니다.`);
+      cautions.push(`[${ruleId}] 합(合)의 양면성 안내: 일진에 합(${[hasStemHapWithDM ? '천간합' : '', hasBranchHap ? '지지합' : ''].filter(Boolean).join('·')})이 형성되어 ${hyeong ? '완충' : '조화·완충'} 작용을 기대할 수 있으나, 합이 곧바로 다른 오행으로 완전히 변하는 ‘합화(合化) 성립’을 뜻하지는 않으며 경우에 따라 기운이 묶이는(합거) 제약으로 작용할 수도 있습니다.`);
     } else if (ruleId === 'RULE-CAUT-WEAK-WEALTH-BURDEN') {
       cautions.push(`[${ruleId}] 기운 소모 주의: 설기·소모 기운이 우세한 신약 경향이라 일진의 재성 기운이 일간에 부담이 될 수 있습니다${hasIljinSupport ? '(일진의 돕는 기운이 일부 완충)' : '(일진에 돕는 기운도 없음)'}.`);
     } else if (ruleId === 'RULE-CAUT-HYEONG') {
@@ -1941,9 +1942,11 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
 
   const hasHarmonyRule = triggeredRuleIds.includes('RULE-FAV-NATAL-DAY-YUKHAP') || triggeredRuleIds.includes('RULE-FAV-NATAL-SAMHAP') || triggeredRuleIds.includes('RULE-FAV-DAEUN-HARMONY');
   if (triggeredRuleIds.includes('RULE-FAV-SIKSANG-SAENGJAE') && hasHarmonyRule) {
-    summaryParts.push(`식상생재 흐름과 지지 합(조화)이 함께 갖춰져 태어난 날·달의 지지와 충(부딪힘) 없이 조화를 이루는 날입니다.`);
+    summaryParts.push(hyeong
+      ? `식상생재 흐름과 지지 합이 함께 있고 태어난 날·달의 지지와 충(부딪힘)은 없는 날입니다.`
+      : `식상생재 흐름과 지지 합(조화)이 함께 갖춰져 태어난 날·달의 지지와 충(부딪힘) 없이 조화를 이루는 날입니다.`);
   } else if (hasHarmonyRule) {
-    summaryParts.push(`${triggeredRuleIds.includes('RULE-FAV-DAEUN-HARMONY') ? '적용 대운' : '원국'} 지지와 합(조화)을 이루며 태어난 날·달의 지지와는 충(부딪힘)이 없는 날입니다.`);
+    summaryParts.push(`${triggeredRuleIds.includes('RULE-FAV-DAEUN-HARMONY') ? '적용 대운' : '원국'} 지지와 ${hyeong ? '합을' : '합(조화)을'} 이루며 태어난 날·달의 지지와는 충(부딪힘)이 없는 날입니다.`);
   } else if (triggeredRuleIds.includes('RULE-FAV-BALANCE-STRONG-DRAIN')) {
     summaryParts.push(`원국과 운의 에너지를 식상과 재성 방향으로 무리 없이 순환시켜 주는 날입니다.`);
   } else if (triggeredRuleIds.includes('RULE-FAV-BALANCE-WEAK-SUPPORT')) {
