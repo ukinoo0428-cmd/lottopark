@@ -1874,7 +1874,7 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
       const wealthPart = `${iljinStemGod.group === '재성' ? `천간 ${iljinStemGod.code}` : ''}${iljinStemGod.group === '재성' && iljinBranchGod.group === '재성' ? '·' : ''}${iljinBranchGod.group === '재성' ? `지지 ${iljinBranchGod.code}` : ''}`;
       pros.push(`[${ruleId}] 일진(${iljin.ganji})에 일간(${dmKo}) 기준 ${wealthPart} 기운이 들어와 재성(결실·목표 지향성 상징)이 활성화됩니다.`);
     } else if (ruleId === 'RULE-FAV-SIKSANG-SAENGJAE') {
-      pros.push(`[${ruleId}] 원국·운(대운·세운·월운)과 일진 사이에 식상(${iljinStemGod.group === '식상' ? iljinStemGod.code : '식상'})과 재성이 연결되는 ‘식상생재(활동이 결실로 이어지는 상징 흐름)’ 구조가 형성됩니다.`);
+      pros.push(`[${ruleId}] 원국·운(대운·세운·월운)과 일진 사이에 식상${iljinStemGod.group === '식상' ? `(${iljinStemGod.code})` : ''}과 재성이 연결되는 ‘식상생재(활동이 결실로 이어지는 상징 흐름)’ 구조가 형성됩니다.`);
     } else if (ruleId === 'RULE-FAV-BALANCE-STRONG-DRAIN') {
       pros.push(`[${ruleId}] 원국${activeDaeun ? '과 적용 대운' : ''}에서 일간을 돕는 생조 기운이 충분하여, 일진의 식상·재성 기운을 무리 없이 유통(설기 균형)할 수 있는 구조입니다.`);
     } else if (ruleId === 'RULE-FAV-BALANCE-WEAK-SUPPORT') {
@@ -1936,6 +1936,10 @@ function buildExplanationFromRuleIds(triggeredRuleIds, ctx) {
     summaryParts.push(`일간을 돕는 인성·비겁 기운이 함께 뒷받침되어 기운의 소모를 덜어주는 날입니다.`);
   } else {
     summaryParts.push(`식상과 재성의 흐름이 연결되면서 일지·월지와 충돌하지 않는 날입니다.`);
+  }
+
+  if (natalOuterChung.length > 0) {
+    summaryParts.push(`다만 일진 지지가 원국 ${natalOuterChung.join('·')}와는 충(沖) 관계이니 참고해 주세요.`);
   }
 
   return { reason: summaryParts.join(' '), pros, cautions };
