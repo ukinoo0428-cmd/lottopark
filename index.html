@@ -106,6 +106,15 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
 .candidate-detail{margin:10px 0;background:#f9fafd;border:1px solid #e2e7f4;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.6}
 .daily-fortune{margin-top:12px;line-height:1.7}
 .daily-fortune p{margin:6px 0}
+.gift-card-body{display:flex;flex-direction:column;gap:10px;padding-top:10px;text-align:left}
+.gift-card-body label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.gift-card-body input,.gift-card-body select{font:inherit;padding:8px;border-radius:8px;border:1px solid #9aa3b8;background:transparent;color:inherit}
+.gift-card-body select option{color:#182033;background:#fff}
+.gift-card-body button{font-size:14px;padding:10px 14px}
+#gift-preview{width:100%;max-width:360px;height:auto;align-self:center;border-radius:12px}
+.gift-actions{display:flex;gap:8px;justify-content:center}
+.gift-actions[hidden],#gift-preview[hidden]{display:none}
+.gift-note{font-size:12px;opacity:.75;margin:0}
 .halmi-head{display:flex;align-items:center;gap:12px}
 .halmi-head svg{display:block;width:96px;height:96px}
 .daily-fortune h4{margin:12px 0 4px;font-size:13px}
@@ -513,6 +522,30 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
     <p class="description" style="font-size:13px;margin:0">아직 저장된 기록이 없습니다. 번호를 생성한 뒤 ‘이 5세트 기록 저장하기’를 눌러 보관할 수 있습니다.</p>
   </div>
 </section>
+
+<details id="gift-card-panel" class="manual-check-panel">
+  <summary>🎁 친구에게 번호 카드 선물하기</summary>
+  <div class="gift-card-body">
+    <label>받는 사람 <input type="text" id="gift-to" maxlength="10" placeholder="예: 민지" autocomplete="off"></label>
+    <label>어떤 날인가요
+      <select id="gift-occasion">
+        <option value="birthday">생일</option>
+        <option value="opening">개업·새 출발</option>
+        <option value="cheer">응원</option>
+        <option value="hello">그냥 생각나서</option>
+      </select>
+    </label>
+    <label>보내는 사람 (선택) <input type="text" id="gift-from" maxlength="10" autocomplete="off"></label>
+    <button type="button" id="gift-make">카드 만들기</button>
+    <p id="gift-status" role="status" aria-live="polite"></p>
+    <img id="gift-preview" alt="선물용 번호 카드 미리보기" hidden>
+    <div id="gift-actions" class="gift-actions" hidden>
+      <button type="button" id="gift-share">보내기</button>
+      <button type="button" id="gift-save">이미지 저장</button>
+    </div>
+    <p class="gift-note">입력한 이름은 저장하거나 전송하지 않고 카드를 그리는 데만 씁니다.</p>
+  </div>
+</details>
 
 <footer class="site-footer" aria-label="사이트 안내 및 책임 있는 구매 고지">
   <div class="site-footer-links">
@@ -2876,6 +2909,121 @@ function saveCurrentNumbersImage() {
   link.click();
   status.textContent = '추천 번호 5세트 이미지를 저장했습니다.';
 }
+
+// ============================================================================
+// 선물용 번호 카드 (이름은 화면의 카드에만 그리고 저장·전송하지 않음)
+// ============================================================================
+const GIFT_MESSAGES = {
+  birthday: '태어난 날이구나. 오늘은 네가 제일 귀한 날이란다.',
+  opening: '새 문을 열었구나. 드나드는 걸음마다 웃음이 가득해라.',
+  cheer: '애쓰는 거 다 안다. 기죽지 말고 밥부터 챙겨 먹거라.',
+  hello: '별일 없어도 네 생각이 났단다. 오늘 하루도 무탈해라.'
+};
+function trackGift(name) {
+  // 값 없이 횟수만 셈
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') window.gtag('event', name);
+}
+function wrapCanvasText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? line + ' ' + word : word;
+    if (line && ctx.measureText(next).width > maxWidth) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function drawGiftCard(halmi, to, from, occasion, numbers) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 720; canvas.height = 960;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#fbf3df'; ctx.fillRect(0, 0, 720, 960);
+  ctx.strokeStyle = '#b23a48'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, 672, 912);
+  ctx.textAlign = 'center';
+  ctx.drawImage(halmi, 240, 62, 240, 240);
+  ctx.fillStyle = '#182033'; ctx.font = 'bold 40px sans-serif';
+  ctx.fillText(to ? to + '에게' : '귀한 너에게', 360, 372);
+  ctx.font = '30px sans-serif';
+  wrapCanvasText(ctx, GIFT_MESSAGES[occasion] || GIFT_MESSAGES.hello, 580)
+    .forEach((line, i) => ctx.fillText(line, 360, 436 + i * 46));
+  ctx.fillStyle = '#b23a48'; ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('할미가 복을 담아 뽑은 번호', 360, 590);
+  numbers.forEach((n, i) => {
+    const x = 110 + i * 100;
+    ctx.fillStyle = ['#9a6800', '#2674bb', '#ba3848', '#626e81', '#268058'][Math.min(4, Math.floor((n - 1) / 10))];
+    ctx.beginPath(); ctx.arc(x, 660, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(String(n), x, 672);
+  });
+  ctx.fillStyle = '#182033'; ctx.font = '28px sans-serif';
+  if (from) ctx.fillText(from + ' 보냄', 360, 786);
+  ctx.fillStyle = '#525d75'; ctx.font = '20px sans-serif';
+  ctx.fillText('재미로 드리는 번호예요. 실제 복권이 아니며', 360, 852);
+  ctx.fillText('어떤 번호든 당첨 확률은 같습니다. (복권 구매는 만 19세 이상)', 360, 882);
+  ctx.fillText('ukinoo0428-cmd.github.io/lottopark', 360, 916);
+  return canvas;
+}
+function loadHalmiImage() {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    const svg = HALMI_SVG.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" ');
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+let giftCanvas = null;
+async function makeGiftCard() {
+  const notice = document.getElementById('gift-status');
+  try {
+    const canvas = drawGiftCard(await loadHalmiImage(),
+      document.getElementById('gift-to').value.trim(),
+      document.getElementById('gift-from').value.trim(),
+      document.getElementById('gift-occasion').value,
+      recommend());
+    if (!canvas) throw new Error('canvas');
+    giftCanvas = canvas;
+    const preview = document.getElementById('gift-preview');
+    preview.src = canvas.toDataURL('image/png');
+    preview.hidden = false;
+    document.getElementById('gift-actions').hidden = false;
+    notice.textContent = '카드를 만들었어요. 다시 누르면 번호가 새로 골라져요.';
+    trackGift('gift_card_make');
+  } catch {
+    notice.textContent = '이 브라우저에서는 카드를 만들 수 없어요.';
+  }
+}
+function saveGiftCard() {
+  if (!giftCanvas) return;
+  const link = document.createElement('a');
+  link.download = 'lotto-gift-card.png';
+  link.href = giftCanvas.toDataURL('image/png');
+  link.click();
+  document.getElementById('gift-status').textContent = '카드 이미지를 저장했어요.';
+  trackGift('gift_card_save');
+}
+function shareGiftCard() {
+  if (!giftCanvas) return;
+  const notice = document.getElementById('gift-status');
+  const fallback = '이 브라우저에서는 바로 보내기가 안 돼요. 이미지를 저장한 뒤 보내 주세요.';
+  giftCanvas.toBlob(async blob => {
+    try {
+      const file = new File([blob], 'lotto-gift-card.png', { type: 'image/png' });
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) { notice.textContent = fallback; return; }
+      await navigator.share({ files: [file], title: '할미가 복을 담아 뽑은 번호' });
+      notice.textContent = '카드를 보냈어요.';
+      trackGift('gift_card_share');
+    } catch (err) {
+      if (!err || err.name !== 'AbortError') notice.textContent = fallback;
+    }
+  }, 'image/png');
+}
+[['gift-make', makeGiftCard], ['gift-save', saveGiftCard], ['gift-share', shareGiftCard]].forEach(([id, handler]) => {
+  const button = document.getElementById(id);
+  if (button && button.addEventListener) button.addEventListener('click', handler);
+});
 
 if (shareButton) shareButton.addEventListener('click', shareCurrentNumbers);
 if (saveImageButton) saveImageButton.addEventListener('click', saveCurrentNumbersImage);
