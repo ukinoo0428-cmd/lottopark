@@ -118,6 +118,8 @@ body,.card,#bonus,#theme-toggle,.info-panel,.today-badge,.saju-panel,.candidate-
 #gift-card-panel{margin:12px 0}
 .halmi-head{display:flex;align-items:center;gap:12px}
 .halmi-head svg{display:block;width:96px;height:96px}
+.fortune-value{color:#9a5b00;font-weight:600}
+[data-theme="dark"] .fortune-value{color:#f2c46d}
 .daily-fortune h4{margin:12px 0 4px;font-size:13px}
 .candidate-detail summary{cursor:pointer;font-weight:bold;color:#125444;font-size:13px}
 .detail-grid{display:grid;gap:8px;margin-top:10px}
@@ -3585,10 +3587,15 @@ function renderDailyFortune(saju, daeunProfile, birthParams) {
     return;
   }
   add(box, 'p', `“${fortune.headline}”`);
-  add(box, 'p', `💰 재물 · ${fortune.money}`);
-  add(box, 'p', `🤝 사람 · ${fortune.people}`);
-  add(box, 'p', `🌱 몸 · ${fortune.condition}`);
-  for (const caution of fortune.cautions) add(box, 'p', `⚠️ 조심 · ${caution}`);
+  // 라벨은 기본 색, 결과 문장만 강조 색(fortune-value)
+  const addLine = (label, value) => {
+    const line = add(box, 'p', `${label} · `);
+    add(line, 'span', value).className = 'fortune-value';
+  };
+  addLine('💰 재물', fortune.money);
+  addLine('🤝 사람', fortune.people);
+  addLine('🌱 몸', fortune.condition);
+  for (const caution of fortune.cautions) addLine('⚠️ 조심', caution);
 
   const detail = add(box, 'details');
   detail.className = 'candidate-detail';
@@ -3598,7 +3605,7 @@ function renderDailyFortune(saju, daeunProfile, birthParams) {
     const list = add(detail, 'ul');
     list.className = 'detail-list';
     add(list, 'li', reason.terms.join(' '));
-    add(list, 'li', reason.plain);
+    add(list, 'li', reason.plain).className = 'fortune-value';
   }
   add(box, 'p', halmiClosing(today.year, today.month, today.day));
 }
